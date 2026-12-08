@@ -313,10 +313,20 @@
 
     .studio-card-head {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+    }
+    .studio-card-head > div:first-child { min-width: 0; flex: 1; }
+    .studio-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 820px) {
+      .studio-card-head { flex-wrap: wrap; }
     }
 
     .studio-card-title {
@@ -1100,9 +1110,14 @@
     .left-chat-col .starter-chips { justify-content: flex-start; margin-top: 12px; }
     .left-chat-col .starter-chip { padding: 6px 12px; font-size: 12px; }
     .left-chat-log {
-      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
-      min-height: 44px; max-height: 180px; padding-right: 4px;
+      flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      min-height: 60px; max-height: 360px; padding-right: 4px;
     }
+    .left-chat-col.has-chat .welcome-title { font-size: 19px; line-height: 1.18; }
+    .left-chat-col.has-chat .welcome-sub { display: none; }
+    .left-chat-col.has-chat .starter-chips { margin-top: 8px; gap: 5px; }
+    .left-chat-col.has-chat .starter-chip { padding: 4px 9px; font-size: 11px; }
+    .left-chat-col.has-chat .left-chat-log { max-height: 430px; }
     .left-chat-col .oy-composer {
       max-width: 100%; box-shadow: inset 0 0 0 1px var(--stroke-1); padding: 5px 6px 5px 14px;
     }
@@ -2266,16 +2281,17 @@
        ============================================================ */
     .ai-agent-card {
       width: 100%;
+      flex-shrink: 0;
       border-radius: 16px;
-      background: rgba(14, 17, 22, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(14, 17, 22, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #e5e7eb;
       overflow: hidden;
       font-size: 12px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      margin: 4px 0;
+      margin: 2px 0;
     }
     .ai-agent-head {
       display: flex;
@@ -2342,7 +2358,37 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
     }
+    .ai-ready-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .ai-ready-btn {
+      flex: 1;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f9fafb;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .ai-ready-btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .ai-ready-btn.primary {
+      background: #d8f762;
+      color: #0b0f0b;
+      border-color: transparent;
+    }
+    .ai-ready-btn.primary:hover { background: #e3fb83; }
     .ai-step-row {
       display: flex;
       align-items: center;
@@ -4329,13 +4375,13 @@
               <button type="button" class="fmt-chip-btn" id="main-add-scene" title="Жаңа сахна қосу">+ Сахна</button>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="studio-head-actions">
             <button type="button" class="ai-audit-cta" id="card-ai-audit" title="ИИ әр сахнаны тексеріп, кемшіліктерді автоматты түзетеді">
-              <span>✦ ИИ Талдау &amp; Түзету</span>
+              <span>✦ ИИ Аудит</span>
             </button>
             <button type="button" class="oy-btn oy-btn-ink" id="card-open-editor">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-              <span>Редакторды ашу</span>
+              <span>Редактор</span>
             </button>
           </div>
         </div>
@@ -4704,9 +4750,16 @@
       }
 
       const chatLog = document.getElementById('left-chat-log');
+      document.querySelector('.left-chat-col')?.classList.add('has-chat');
       const wantsNewVideo = isNewTopicCommand(text);
       const tracker = createAgentTracker(chatLog, wantsNewVideo
-        ? ['Сұраныс пен арнаны талдау', 'Сценарий мен сахналарды құру', 'Экран тексті мен ырғақты баптау', 'Әр сахнаға Pixabay кадр таңдау']
+        ? [
+            'Сұраныс пен арна форматын талдау',
+            'Сценарий мен сахналарды құру',
+            'Экран тексті, анимация және Karaoke баптау',
+            'Әр сахнаға Pixabay кадр таңдау',
+            'Көруге толық дайындау (Түс + Ырғақ)'
+          ]
         : ['Сұранысты және жобаны талдау', 'Өзгерістерді қолдану', 'Жобаны жаңарту және сақтау']
       );
       tracker.setStep(0, 'in_progress');
@@ -4793,17 +4846,45 @@
         saveCurrentProjectToStore(true);
       }
 
-      // Fetch matching LIVE Pixabay photos/videos per scene
+      // Fetch matching LIVE Pixabay photos/videos per scene & apply full watch-ready polish
       if (wantsNewVideo) tracker.setStep(3, 'in_progress');
       if (searchKw || project.scenes.some((s) => s.visualQuery && !s.media)) {
         try {
           await fetchPerScenePixabay(project.scenes, searchKw || project.title, mainMediaType);
-          renderMainStoryboardCard(null);
-          saveCurrentProjectToStore(true);
         } catch (e) {}
       }
-      if (wantsNewVideo) tracker.setStep(3, 'done');
-      tracker.finish(finalReply || 'Жоба сәтті жаңартылды!');
+      if (wantsNewVideo) {
+        tracker.setStep(3, 'done');
+        tracker.setStep(4, 'in_progress');
+        const autoAnims = [
+          { transition: 'zoom', motion: 'ken-in', textAnim: 'pop' },
+          { transition: 'slide-left', motion: 'pan-right', textAnim: 'fade-up' },
+          { transition: 'flash', motion: 'ken-in', textAnim: 'slide-in' },
+          { transition: 'blur', motion: 'ken-out', textAnim: 'pulse' }
+        ];
+        project.scenes.forEach((sc, idx) => {
+          ensureOverlayProps(sc);
+          const a = autoAnims[idx % autoAnims.length];
+          sc.transition = a.transition;
+          sc.motion = a.motion;
+          sc.textAnim = a.textAnim;
+          if (!sc.overlayText || !sc.overlayText.trim()) {
+            sc.overlayText = deriveShortHookFromText(sc.text, sc.stage);
+          }
+          sc.overlayStyle = idx === 0 ? 'lime' : (idx === project.scenes.length - 1 ? 'glass' : 'box');
+        });
+        showSubtitles = true;
+        subStyle = 'karaoke';
+        if (lutIdx === 0) lutIdx = /авто|фонк|неон|ғылым|it/i.test(`${project.title} ${project.audioMood}`) ? 2 : 1;
+        if (vignette < 20) vignette = 26;
+        renderMainStoryboardCard(null);
+        saveCurrentProjectToStore(true);
+        tracker.setStep(4, 'done');
+      } else {
+        renderMainStoryboardCard(null);
+        saveCurrentProjectToStore(true);
+      }
+      tracker.finish(finalReply || 'Ролик көруге толық дайын!', true);
     }
 
     document.getElementById('main-composer').addEventListener('submit', (e) => {
@@ -7118,7 +7199,7 @@
           `;
           if (containerEl) containerEl.scrollTop = containerEl.scrollHeight;
         },
-        finish(summaryText) {
+        finish(summaryText, showWatchReady = false) {
           finished = true;
           clearInterval(timer);
           states.forEach((s) => { s.status = 'done'; });
@@ -7129,6 +7210,22 @@
           if (summaryText && summaryEl) {
             summaryEl.textContent = summaryText;
             summaryEl.classList.remove('hidden');
+          }
+          if (showWatchReady) {
+            const actRow = document.createElement('div');
+            actRow.className = 'ai-ready-actions';
+            actRow.innerHTML = `
+              <button type="button" class="ai-ready-btn primary" data-ai-watch>▶ Көру (Превью)</button>
+              <button type="button" class="ai-ready-btn" data-ai-open-ed>🎬 Редактор</button>
+            `;
+            actRow.querySelector('[data-ai-watch]').addEventListener('click', () => {
+              openEditorMode();
+              setTimeout(() => {
+                if (!playback.playing) document.getElementById('btn-play-toggle')?.click();
+              }, 260);
+            });
+            actRow.querySelector('[data-ai-open-ed]').addEventListener('click', () => openEditorMode());
+            card.querySelector('.ai-agent-body')?.appendChild(actRow);
           }
           if (containerEl) containerEl.scrollTop = containerEl.scrollHeight;
         }
@@ -7146,6 +7243,9 @@
     }
 
     async function runAiDirectorAudit(surface = 'main', customCmd = '') {
+      if (surface === 'main') {
+        document.querySelector('.left-chat-col')?.classList.add('has-chat');
+      }
       const container = surface === 'editor'
         ? document.getElementById('ed-ai-feed')
         : document.getElementById('left-chat-log');
@@ -7282,7 +7382,7 @@
 
       const afterScore = Math.min(98, Math.max(91, beforeScore + 28));
       tracker.renderAuditReport(beforeScore, afterScore, sceneReports);
-      tracker.finish(`Барлық ${scenes.length} сахна жеке-жеке талданып, түзетілді: CapCut Karaoke субтитр, кәсіби ауысулар мен түс коррекциясы қосылды. Ұнамаса Ctrl+Z арқылы қайтара аласың!`);
+      tracker.finish(`Барлық ${scenes.length} сахна талданып, көруге толық дайындалды! (Ctrl+Z арқылы қайтаруға болады)`, true);
       showToast(`ИИ Аудит аяқталды: сапа ${beforeScore}% → ${afterScore}%`);
     }
 
