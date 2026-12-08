@@ -7932,8 +7932,25 @@
       if (window.AirReelCloud?.ready) {
         await window.AirReelCloud.signOut();
       }
+      // Clear signed-in user's channel profile, saved projects, and chat state on logout
+      channelProfile = null;
+      lastAnalyzedChannel = null;
+      savedProjects = [];
+      try {
+        localStorage.removeItem(CHANNEL_STORAGE_KEY);
+        localStorage.removeItem(SAVED_PROJECTS_KEY);
+      } catch (e) {}
+      const chatLog = document.getElementById('left-chat-log');
+      if (chatLog) chatLog.innerHTML = '';
+      document.querySelector('.left-chat-col')?.classList.remove('has-chat');
+      project = JSON.parse(JSON.stringify(TEMPLATES[0]));
+      project.id = 'proj-default';
+      activeIdx = 0;
+      mainSelectedIdx = 0;
+      renderChannelUI();
+      renderMainStoryboardCard(null);
       document.getElementById('auth-modal').classList.add('hidden');
-      showToast('Аккаунттан шықтыңыз');
+      showToast('Аккаунттан шықтыңыз — деректер тазаланды');
     });
 
     window.AirReelBridge = {
@@ -8269,17 +8286,43 @@
       },
       async saveChannelProfile(profile) {
         if (!fbDb || !currentUser || !profile) return;
-        await setDoc(doc(fbDb, 'users', currentUser.uid), {
-          channelProfile: profile,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
+        const cleanProfile = {
+          handle: String(profile.handle || '@my_channel').slice(0, 200),
+          platform: String(profile.platform || 'YouTube Shorts').slice(0, 60),
+          niche: String(profile.niche || 'Шығармашылық және контент').slice(0, 120),
+          style: String(profile.style || '').slice(0, 500),
+          format: String(profile.format || '9:16').slice(0, 20),
+          audioMood: String(profile.audioMood || 'Кино').slice(0, 60),
+          channelName: String(profile.channelName || '').slice(0, 120),
+          summary: String(profile.summary || '').slice(0, 2000),
+          avatar: String(profile.avatar || '').slice(0, 500),
+          channelId: String(profile.channelId || '').slice(0, 100),
+          recentTitles: Array.isArray(profile.recentTitles) ? profile.recentTitles.slice(0, 15).map((x) => String(x || '').slice(0, 200)) : [],
+          customIdeas: Array.isArray(profile.customIdeas) ? profile.customIdeas.slice(0, 10).map((x) => String(x || '').slice(0, 300)) : []
+        };
+        try {
+          await setDoc(doc(fbDb, 'users', currentUser.uid), {
+            channelProfile: cleanProfile,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } catch (err) {
+          console.warn('[AirReelCloud] saveChannelProfile failed:', err);
+          throw err;
+        }
       },
       async saveProject(proj) {
         if (!fbDb || !currentUser || !proj?.id) return;
-        await setDoc(doc(fbDb, 'users', currentUser.uid, 'projects', proj.id), {
-          ...proj,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
+        const cleanProj = JSON.parse(JSON.stringify(proj));
+        try {
+          await setDoc(doc(fbDb, 'users', currentUser.uid, 'projects', cleanProj.id), {
+            ...cleanProj,
+            updatedAtMs: Number(cleanProj.updatedAtMs) || Date.now(),
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } catch (err) {
+          console.warn('[AirReelCloud] saveProject failed:', err);
+          throw err;
+        }
       },
       async deleteProject(projId) {
         if (!fbDb || !currentUser || !projId) return;

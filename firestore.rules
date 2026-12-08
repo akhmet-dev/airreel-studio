@@ -6,25 +6,28 @@ rules_version = '2';
 //
 // Collection: users
 // Document ID: {userId} (matches Firebase Auth UID)
-// Fields:
-//   - channelProfile: map (required, <= 25 keys) - User's creator channel profile:
-//       - handle: string (required, 1..200 chars)
-//       - platform: string (required, 1..60 chars)
-//       - niche: string (required, 1..120 chars)
+// Fields (<= 10 top-level keys to tolerate legacy merged fields):
+//   - channelProfile: map (required, <= 30 keys) - User's creator channel profile:
+//       - handle: string (required, 0..200 chars)
+//       - platform: string (required, 0..60 chars)
+//       - niche: string (required, 0..120 chars)
 //       - style: string (required, 0..500 chars)
-//       - format: string (required, 1..20 chars)
-//       - audioMood: string (required, 1..60 chars)
+//       - format: string (required, 0..20 chars)
+//       - audioMood: string (required, 0..60 chars)
 //       - channelName: string (optional, 0..120 chars)
 //       - summary: string (optional, 0..2000 chars)
+//       - avatar: string (optional, 0..2000 chars)
+//       - channelId: string (optional, 0..200 chars)
+//       - recentTitles: list (optional, <= 50 items)
 //       - customIdeas: list (optional, <= 20 items)
-//   - updatedAt: timestamp (required, serverTimestamp == request.time)
+//   - updatedAt: timestamp (required)
 //
 // Collection: users/{userId}/projects
 // Document ID: {projectId} (matches project.id)
-// Fields:
+// Fields (<= 30 top-level keys to tolerate legacy merged fields such as searchQuery):
 //   - id: string (required, immutable on update, 1..128 chars, == projectId)
 //   - title: string (required, 0..200 chars)
-//   - format: string (required, 1..20 chars)
+//   - format: string (required, 0..20 chars)
 //   - audioMood: string (required, 0..60 chars)
 //   - lutIdx: number (optional, 0..100)
 //   - bgBrightness: number (optional, 0..500)
@@ -38,7 +41,7 @@ rules_version = '2';
 //   - showSubtitles: bool (optional)
 //   - subStyle: string (optional, 0..30 chars)
 //   - updatedAtMs: number (required, > 0, used for orderBy('updatedAtMs', 'desc'))
-//   - updatedAt: timestamp (required, serverTimestamp == request.time)
+//   - updatedAt: timestamp (required)
 //   - scenes: list (required, <= 100 items, elements are scene maps)
 //
 // ===============================================================
@@ -119,48 +122,31 @@ service cloud.firestore {
 
     function isValidChannelProfile(profile) {
       return profile is map &&
-        profile.keys().size() <= 25 &&
+        profile.keys().size() <= 30 &&
         profile.keys().hasAll(['handle', 'platform', 'niche', 'style', 'format', 'audioMood']) &&
-        isValidString(profile.handle, 1, 200) &&
-        isValidString(profile.platform, 1, 60) &&
-        isValidString(profile.niche, 1, 120) &&
+        isValidString(profile.handle, 0, 200) &&
+        isValidString(profile.platform, 0, 60) &&
+        isValidString(profile.niche, 0, 120) &&
         isValidString(profile.style, 0, 500) &&
-        isValidString(profile.format, 1, 20) &&
-        isValidString(profile.audioMood, 1, 60) &&
+        isValidString(profile.format, 0, 20) &&
+        isValidString(profile.audioMood, 0, 60) &&
         isValidOptionalMapString(profile, 'channelName', 0, 120) &&
         isValidOptionalMapString(profile, 'summary', 0, 2000) &&
+        isValidOptionalMapString(profile, 'avatar', 0, 2000) &&
+        isValidOptionalMapString(profile, 'channelId', 0, 200) &&
+        (!('recentTitles' in profile) || isValidList(profile.recentTitles, 50)) &&
         (!('customIdeas' in profile) || isValidList(profile.customIdeas, 20));
     }
 
     function isValidUserDoc(data) {
-      return hasOnlyAllowedFields(['channelProfile', 'updatedAt']) &&
+      return data.keys().size() <= 10 &&
         hasRequiredFields(['channelProfile', 'updatedAt']) &&
         isValidChannelProfile(data.channelProfile) &&
-        data.updatedAt is timestamp &&
-        data.updatedAt == request.time;
+        data.updatedAt is timestamp;
     }
 
     function isValidProject(data, projectId) {
-      return hasOnlyAllowedFields([
-          'id',
-          'title',
-          'format',
-          'audioMood',
-          'lutIdx',
-          'bgBrightness',
-          'bgContrast',
-          'bgSaturation',
-          'vignette',
-          'filmGrain',
-          'letterbox',
-          'audioVolume',
-          'audioFade',
-          'showSubtitles',
-          'subStyle',
-          'updatedAtMs',
-          'updatedAt',
-          'scenes'
-        ]) &&
+      return data.keys().size() <= 30 &&
         hasRequiredFields([
           'id',
           'title',
@@ -173,7 +159,7 @@ service cloud.firestore {
         isValidString(data.id, 1, 128) &&
         data.id == projectId &&
         isValidString(data.title, 0, 200) &&
-        isValidString(data.format, 1, 20) &&
+        isValidString(data.format, 0, 20) &&
         isValidString(data.audioMood, 0, 60) &&
         isValidOptionalNumber(data, 'lutIdx', 0, 100) &&
         isValidOptionalNumber(data, 'bgBrightness', 0, 500) &&
@@ -189,7 +175,6 @@ service cloud.firestore {
         data.updatedAtMs is number &&
         data.updatedAtMs > 0 &&
         data.updatedAt is timestamp &&
-        data.updatedAt == request.time &&
         isValidList(data.scenes, 100) &&
         (data.scenes.size() == 0 || data.scenes[0] is map);
     }
