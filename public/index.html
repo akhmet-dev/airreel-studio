@@ -3194,6 +3194,9 @@
               <input id="auth-pass-input" class="auth-input" type="password" placeholder="Кемінде 6 таңба" autocomplete="current-password" />
               <button id="auth-pass-eye" type="button" class="auth-pw-eye">Көру</button>
             </div>
+            <div id="auth-forgot-wrap" style="text-align:right;margin-top:5px;">
+              <button id="btn-auth-forgot" type="button" style="border:none;background:none;color:var(--text-2);font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 4px;text-decoration:underline;">Құпиясөзді ұмыттыңыз ба?</button>
+            </div>
           </div>
           <div id="auth-confirm-group" class="hidden">
             <label class="auth-label" for="auth-confirm-input">Құпиясөзді растау</label>
@@ -7840,7 +7843,7 @@
     function mapAuthErrorMessage(err) {
       const code = err?.code || '';
       if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-        return 'Логин (email) немесе құпиясөз қате!';
+        return 'Email немесе құпиясөз қате. Қайта тексеріңіз немесе «Құпиясөзді ұмыттыңыз ба?» арқылы қалпына келтіріңіз.';
       }
       if (code === 'auth/email-already-in-use') {
         return 'Бұл электрондық пошта бұрыннан тіркелген. «Кіру» бөлімінен кіріңіз.';
@@ -7848,16 +7851,19 @@
       if (code === 'auth/weak-password') {
         return 'Құпиясөз тым әлсіз (кемінде 6 таңба енгізіңіз).';
       }
+      if (code === 'auth/invalid-email') {
+        return 'Электрондық пошта форматы дұрыс емес.';
+      }
       if (code === 'auth/too-many-requests') {
-        return 'Тым көп сәтсіз әрекет — сәлден соң қайта көріңіз.';
+        return 'Тым көп сәтсіз әрекет жасалды. Сәлден соң қайталаңыз немесе құпиясөзді қалпына келтіріңіз.';
       }
       if (code === 'auth/operation-not-allowed') {
-        return 'Firebase Console → Authentication ішінде Email/Password қосылуы керек (немесе Google арқылы кіріңіз).';
+        return 'Email арқылы кіру уақытша өшірулі — төмендегі «Google арқылы жалғастыру» батырмасын пайдаланыңыз.';
       }
       if (code === 'auth/popup-closed-by-user') {
-        return 'Google кіру терезесі жабылды.';
+        return 'Кіру терезесі жабылды. Қайта басып көріңіз.';
       }
-      return err?.message || 'Кіру кезінде қате шықты, қайта көріңіз.';
+      return 'Кіру кезінде қате шықты. Қайта көріңіз немесе Google арқылы кіріңіз.';
     }
 
     function updateAuthPillUI(user) {
@@ -7938,6 +7944,24 @@
       } finally {
         btn.disabled = false;
         btn.textContent = prev;
+      }
+    });
+
+    document.getElementById('btn-auth-forgot')?.addEventListener('click', async () => {
+      const email = document.getElementById('auth-email-input').value.trim();
+      if (!email || !email.includes('@')) {
+        showAuthFeedback('Құпиясөзді қалпына келтіру үшін алдымен электрондық поштаңызды жазыңыз.', false);
+        return;
+      }
+      if (!window.AirReelCloud?.ready) {
+        showAuthFeedback('Жүйе дайындалуда — сәлден соң қайта басыңыз.', false);
+        return;
+      }
+      try {
+        await window.AirReelCloud.resetPassword(email);
+        showAuthFeedback(`Құпиясөзді қалпына келтіру сілтемесі ${email} поштасына жіберілді!`, true);
+      } catch (err) {
+        showAuthFeedback(mapAuthErrorMessage(err), false);
       }
     });
 
@@ -8270,7 +8294,7 @@
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, query, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 
     let fbAuth = null;
@@ -8310,6 +8334,10 @@
       },
       async signOut() {
         if (fbAuth) await signOut(fbAuth);
+      },
+      async resetPassword(email) {
+        if (!fbAuth) throw new Error('Auth дайын емес');
+        await sendPasswordResetEmail(fbAuth, email);
       },
       async saveChannelProfile(profile) {
         if (!fbDb || !currentUser || !profile) return;
