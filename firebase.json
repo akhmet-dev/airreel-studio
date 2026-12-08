@@ -1,0 +1,53 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ],
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/ai",
+        "function": {
+          "functionId": "apiAi",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/media",
+        "function": {
+          "functionId": "apiMedia",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/analyze-channel",
+        "function": {
+          "functionId": "apiAnalyzeChannel",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
