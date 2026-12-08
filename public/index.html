@@ -429,10 +429,17 @@
       to { transform: scale(1.1); }
     }
     .ed-ai-feed {
-      margin-top: 10px; max-height: 126px; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 6px;
-      padding: 2px 2px 2px 0;
+      margin-top: 2px; flex: 1 1 auto; max-height: 250px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 2px 4px 2px 0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.22) transparent;
     }
+    .ed-ai-feed::-webkit-scrollbar { width: 4px; }
+    .ed-ai-feed::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
+    .ed-ai-feed .ai-agent-body { max-height: none; overflow: visible; }
+    .ai-scene-fix-item[data-jump-scene] { cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+    .ai-scene-fix-item[data-jump-scene]:hover { background: rgba(216, 247, 98, 0.1); border-color: rgba(216, 247, 98, 0.35); }
     .ed-ai-msg-user {
       align-self: flex-end; max-width: 88%;
       padding: 6px 11px; border-radius: 14px 14px 4px 14px;
@@ -958,17 +965,22 @@
     }
     .wing-photo-card.selected .wing-photo-tag { background: var(--lime); color: #0a0d08; }
 
-    .prompt-panel { width: 312px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; flex-shrink: 0; }
+    .prompt-panel { width: 344px; padding: 16px; display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; flex-shrink: 0; }
     .prompt-head { display: flex; align-items: center; justify-content: space-between; }
     .lime-wand-btn {
       width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--lime); color: #0b0e08;
       display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 22px var(--lime-glow);
     }
     .prompt-prose {
-      width: 100%; min-height: 165px; max-height: 220px; border: none; background: transparent;
-      resize: none; outline: none; font-size: 13.5px; line-height: 1.56; color: rgba(245, 247, 243, 0.9);
+      width: 100%; min-height: 82px; max-height: 118px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 10px 12px;
+      resize: none; outline: none; font-size: 13px; line-height: 1.5; color: rgba(245, 247, 243, 0.92);
     }
-    .prompt-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .prompt-prose:focus { border-color: rgba(216, 247, 98, 0.45); }
+    .prompt-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
     .prompt-circle {
       width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.09); color: #fff; display: inline-flex; align-items: center; justify-content: center;
@@ -2937,8 +2949,8 @@
 
         <div id="ed-ai-feed" class="ed-ai-feed hidden"></div>
         <form id="ed-ai-form" class="ed-ai-bar">
-          <button id="btn-ed-ai-audit" type="button" class="ed-ai-send" style="background:rgba(216,247,98,0.16);color:#d8f762;font-size:13px;" title="ИИ Аудит: әр сахнаны талдап түзету" aria-label="ИИ Аудит">✦</button>
-          <input id="ed-ai-input" type="text" placeholder="ИИ-ге айт: че не так талда, зум анимация, караоке..." />
+          <button id="btn-ed-ai-audit" type="button" class="ed-ai-send" style="background:rgba(216,247,98,0.16);color:#d8f762;border:1px solid rgba(216,247,98,0.42);outline:none;font-size:13px;" title="ИИ Аудит: әр сахнаны талдап түзету" aria-label="ИИ Аудит">✦</button>
+          <input id="ed-ai-input" type="text" placeholder="ИИ-ге айт: талда, зум, караоке..." />
           <button type="submit" class="ed-ai-send" title="ИИ орындасын" aria-label="Жіберу">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" x2="12" y1="19" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
           </button>
@@ -7277,7 +7289,7 @@
               <span class="mono">${beforeScore}% → ${afterScore}%</span>
             </div>
             ${sceneReports.map((r) => `
-              <div class="ai-scene-fix-item">
+              <div class="ai-scene-fix-item" data-jump-scene="${r.idx}" title="${r.idx + 1}-сахнаға өту">
                 <span class="ai-scene-num mono">${String(r.idx + 1).padStart(2, '0')}</span>
                 <div style="min-width:0;">
                   <span class="ai-scene-issue">⚠ ${escapeHtml(r.issue)}</span>
@@ -7286,6 +7298,21 @@
               </div>
             `).join('')}
           `;
+          reportEl.querySelectorAll('[data-jump-scene]').forEach((item) => {
+            item.addEventListener('click', () => {
+              const targetIdx = Number(item.dataset.jumpScene);
+              if (Number.isNaN(targetIdx) || !project.scenes[targetIdx]) return;
+              activeIdx = targetIdx;
+              mainSelectedIdx = targetIdx;
+              syncElapsed(targetIdx);
+              if (!document.getElementById('editor-view').classList.contains('hidden')) {
+                renderEditorAll();
+                triggerSceneAnimations(true);
+              } else {
+                renderMainStoryboardCard(null);
+              }
+            });
+          });
           if (containerEl) containerEl.scrollTop = containerEl.scrollHeight;
         },
         finish(summaryText, showWatchReady = false) {
