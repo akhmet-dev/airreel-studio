@@ -2389,6 +2389,48 @@
       border-color: transparent;
     }
     .ai-ready-btn.primary:hover { background: #e3fb83; }
+    .ai-research-box {
+      margin-top: 4px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: #bae6fd;
+    }
+    .ai-research-title {
+      font-weight: 700;
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ai-source-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .ai-source-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e0f2fe;
+      font-size: 10px;
+      text-decoration: none;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ai-source-chip:hover { background: rgba(56, 189, 248, 0.25); }
     .ai-step-row {
       display: flex;
       align-items: center;
@@ -4751,14 +4793,15 @@
 
       const chatLog = document.getElementById('left-chat-log');
       document.querySelector('.left-chat-col')?.classList.add('has-chat');
-      const wantsNewVideo = isNewTopicCommand(text);
+      const wantsNewVideo = isNewTopicCommand(text) || (!Object.keys(parseLocalStudioActions(text).actions).length && text.trim().length > 6);
       const tracker = createAgentTracker(chatLog, wantsNewVideo
         ? [
-            'Сұраныс пен арна форматын талдау',
-            'Сценарий мен сахналарды құру',
-            'Экран тексті, анимация және Karaoke баптау',
-            'Әр сахнаға Pixabay кадр таңдау',
-            'Көруге толық дайындау (Түс + Ырғақ)'
+            'Deep Search: тақырып бойынша нақты деректер іздеу',
+            'Табылған фактілер мен инсайттарды талдау',
+            'Арна стиліне сай толық сценарий мен сахна құру',
+            'Әр сахнаға сәйкес Pixabay кадрларын іздеу',
+            'Анимация, түс (LUT) және Karaoke субтитр баптау',
+            'Сахналарды тексеріп, көруге толық дайындау'
           ]
         : ['Сұранысты және жобаны талдау', 'Өзгерістерді қолдану', 'Жобаны жаңарту және сақтау']
       );
@@ -4767,11 +4810,31 @@
       let searchKw = '';
       let handledByAI = false;
       let finalReply = '';
+      let deepResearch = null;
 
-      try {
-        const aiPlan = await generateWithOpenAI(text, project, 'main');
+      // STEP 1 & 2: REAL DEEP RESEARCH (Live Wikipedia kk/ru/en search + fact extraction)
+      if (wantsNewVideo) {
+        deepResearch = await runDeepResearchForTopic(text);
         tracker.setStep(0, 'done');
         tracker.setStep(1, 'in_progress');
+        if (deepResearch && (deepResearch.facts.length || deepResearch.sources.length)) {
+          tracker.renderResearchBox(deepResearch);
+        }
+        await new Promise((r) => setTimeout(r, 260));
+        tracker.setStep(1, 'done');
+        tracker.setStep(2, 'in_progress');
+      }
+
+      const enrichedPrompt = (wantsNewVideo && deepResearch?.facts?.length)
+        ? `${text}\n\n[DEEP RESEARCH ДЕРЕКТЕРІ — осы нақты фактілерді сценарийде қолдан]:\n${deepResearch.facts.map((f, i) => `${i + 1}. ${f}`).join('\n')}`
+        : text;
+
+      try {
+        const aiPlan = await generateWithOpenAI(enrichedPrompt, project, 'main');
+        if (!wantsNewVideo) {
+          tracker.setStep(0, 'done');
+          tracker.setStep(1, 'in_progress');
+        }
         if (aiPlan) {
           if (aiPlan.mode === 'chat') {
             handledByAI = true;
@@ -4806,19 +4869,16 @@
           }
 
           if (handledByAI) {
-            tracker.setStep(1, 'done');
-            tracker.setStep(2, 'in_progress');
-            finalReply = aiPlan.reply || (isEdit ? 'Сұрауың бойынша видеоны жаңарттым!' : 'Сценарий, экран тексті, дыбыс және кадрларды толық жинап бердім!');
+            tracker.setStep(wantsNewVideo ? 2 : 1, 'done');
+            finalReply = aiPlan.reply || (isEdit ? 'Сұрауың бойынша видеоны жаңарттым!' : 'Deep Research деректеріне негізделген толық видео сценарийі, анимациясы және кадрлары дайын!');
             renderMainStoryboardCard(null);
             saveCurrentProjectToStore(true);
-            tracker.setStep(2, 'done');
           }
         }
       } catch (err) {
-        tracker.setStep(0, 'done');
-        tracker.setStep(1, 'in_progress');
-        // Only treat as granular edit when it is NOT a new-video creation request!
         if (!wantsNewVideo) {
+          tracker.setStep(0, 'done');
+          tracker.setStep(1, 'in_progress');
           const localMainParsed = parseLocalStudioActions(text);
           if (Object.keys(localMainParsed.actions).length) {
             handledByAI = true;
@@ -4831,28 +4891,30 @@
         }
       }
 
-      // Full 4-layer fallback when user gave a new video topic and backend/OpenAI was unavailable
+      // Full Deep-Research-powered storyboard when backend/OpenAI is unavailable
       if (!handledByAI) {
         pushHistorySnapshot();
-        project = buildSmartLocalProject(text);
+        project = buildResearchedProject(text, deepResearch);
         if (/16:9|ютуб(?!\s*shorts)/i.test(low)) project.format = '16:9';
         else if (/9:16|shorts|reels|тикток/i.test(low)) project.format = '9:16';
         mainSelectedIdx = 0;
         searchKw = project.searchQuery || extractCleanTopic(text);
-        tracker.setStep(1, 'done');
-        tracker.setStep(2, 'done');
-        finalReply = `«${project.title}» тақырыбына ${project.scenes.length} сахналық сценарий, экран тексті және ${project.audioMood} дыбысы жиналды.`;
+        tracker.setStep(wantsNewVideo ? 2 : 1, 'done');
+        const srcNote = deepResearch?.sources?.length ? `${deepResearch.sources.length} дереккөз талданып, ` : '';
+        finalReply = `${srcNote}«${project.title}» тақырыбына ${project.scenes.length} сахналық толық ролик жиналды!`;
         renderMainStoryboardCard(null);
         saveCurrentProjectToStore(true);
       }
 
-      // Fetch matching LIVE Pixabay photos/videos per scene & apply full watch-ready polish
+      // STEP 4: Fetch matching LIVE Pixabay photos/videos per scene
       if (wantsNewVideo) tracker.setStep(3, 'in_progress');
       if (searchKw || project.scenes.some((s) => s.visualQuery && !s.media)) {
         try {
           await fetchPerScenePixabay(project.scenes, searchKw || project.title, mainMediaType);
         } catch (e) {}
       }
+
+      // STEP 5 & 6: Pro Animations, Color Grading, Karaoke Subtitles, Self-Audit & Watch-Ready Polish
       if (wantsNewVideo) {
         tracker.setStep(3, 'done');
         tracker.setStep(4, 'in_progress');
@@ -4872,14 +4934,21 @@
             sc.overlayText = deriveShortHookFromText(sc.text, sc.stage);
           }
           sc.overlayStyle = idx === 0 ? 'lime' : (idx === project.scenes.length - 1 ? 'glass' : 'box');
+          sc.overlayPos = idx === 0 ? 'center' : 'bottom';
+          sc.overlayY = sc.overlayPos === 'center' ? 44 : 74;
         });
         showSubtitles = true;
         subStyle = 'karaoke';
-        if (lutIdx === 0) lutIdx = /авто|фонк|неон|ғылым|it/i.test(`${project.title} ${project.audioMood}`) ? 2 : 1;
+        if (lutIdx === 0) lutIdx = /авто|фонк|неон|ғылым|космос|луна|it/i.test(`${project.title} ${project.audioMood}`) ? 2 : 1;
         if (vignette < 20) vignette = 26;
+        if (bgContrast < 106) bgContrast = 108;
+        tracker.setStep(4, 'done');
+
+        tracker.setStep(5, 'in_progress');
+        if (project.scenes[0] && project.scenes[0].dur > 4) project.scenes[0].dur = 3;
         renderMainStoryboardCard(null);
         saveCurrentProjectToStore(true);
-        tracker.setStep(4, 'done');
+        tracker.setStep(5, 'done');
       } else {
         renderMainStoryboardCard(null);
         saveCurrentProjectToStore(true);
@@ -7179,6 +7248,26 @@
           states[idx].status = status;
           renderSteps();
         },
+        renderResearchBox(research) {
+          if (!research) return;
+          const body = card.querySelector('.ai-agent-body');
+          if (!body) return;
+          const box = document.createElement('div');
+          box.className = 'ai-research-box';
+          const srcHtml = (research.sources || []).slice(0, 3).map((s) =>
+            `<a class="ai-source-chip" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">🔗 ${escapeHtml(s.title)}</a>`
+          ).join('');
+          box.innerHTML = `
+            <div class="ai-research-title">
+              <span>🔍 Deep Search нәтижесі</span>
+              <span class="mono">${(research.facts || []).length} факт · ${(research.sources || []).length} дереккөз</span>
+            </div>
+            ${research.facts?.length ? `<div style="color:#e5e7eb;line-height:1.38;">• ${escapeHtml(research.facts[0].slice(0, 145))}${research.facts[0].length > 145 ? '…' : ''}</div>` : ''}
+            ${srcHtml ? `<div class="ai-source-chips">${srcHtml}</div>` : ''}
+          `;
+          body.insertBefore(box, reportEl);
+          if (containerEl) containerEl.scrollTop = containerEl.scrollHeight;
+        },
         renderAuditReport(beforeScore, afterScore, sceneReports) {
           if (!reportEl) return;
           reportEl.classList.remove('hidden');
@@ -7229,6 +7318,133 @@
           }
           if (containerEl) containerEl.scrollTop = containerEl.scrollHeight;
         }
+      };
+    }
+
+    // Live Deep Research Engine (CORS-safe Wikipedia kk/ru/en search + fact extraction)
+    async function fetchWikiResearch(lang, query) {
+      const q = String(query || '').trim();
+      if (!q) return [];
+      const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=3&utf8=1&format=json&origin=*`;
+      const resp = await fetch(searchUrl);
+      if (!resp.ok) return [];
+      const data = await resp.json();
+      const items = (data?.query?.search || []).slice(0, 2);
+      const results = [];
+      for (const item of items) {
+        try {
+          const sumUrl = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(item.title)}`;
+          const sr = await fetch(sumUrl);
+          if (!sr.ok) continue;
+          const sj = await sr.json();
+          if (sj?.extract) {
+            results.push({
+              title: sj.title || item.title,
+              url: sj?.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(item.title)}`,
+              extract: String(sj.extract).trim()
+            });
+          }
+        } catch (e) {}
+      }
+      return results;
+    }
+
+    async function runDeepResearchForTopic(rawTopic) {
+      const clean = extractCleanTopic(rawTopic)
+        .replace(/(аудиториясына арналған|бойынша|қызықты|динамикалық|9:16|16:9|shorts|reels|топ-\d+|20\s*сек|жалғасы|форматы)/gi, ' ')
+        .replace(/[«»"?!.,:;]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const query = clean || String(rawTopic || '').trim().slice(0, 60);
+      const hasKz = /[әіңғүұқөһ]/i.test(query);
+      const langs = hasKz ? ['kk', 'ru', 'en'] : ['ru', 'en'];
+      const sources = [];
+
+      for (const lang of langs) {
+        try {
+          const found = await fetchWikiResearch(lang, query);
+          found.forEach((f) => {
+            if (!sources.some((x) => x.title === f.title)) sources.push(f);
+          });
+          if (sources.length >= 2) break;
+        } catch (e) {}
+      }
+
+      const facts = [];
+      sources.forEach((s) => {
+        const sents = s.extract
+          .split(/(?<=[.!?])\s+/)
+          .map((x) => x.trim())
+          .filter((x) => x.length >= 30 && x.length <= 240);
+        sents.slice(0, 2).forEach((st) => facts.push(st));
+      });
+
+      return { query, sources: sources.slice(0, 3), facts: facts.slice(0, 4) };
+    }
+
+    function buildResearchedProject(rawText, research) {
+      const base = buildSmartLocalProject(rawText);
+      const facts = research?.facts || [];
+      if (!facts.length) return base;
+
+      const topicTitle = base.title || research.query || 'Жаңа видео';
+      const visBase = mapVisualQueryLocal(research.query || topicTitle) || 'science cosmos cinema';
+      const scenes = [
+        {
+          stage: 'Басы (Хук)',
+          dur: 3,
+          text: `${topicTitle} — көпшілік біле бермейтін нақты деректерді қазір 20 секундта ашамыз!`,
+          overlayText: deriveShortHookFromText(topicTitle, 'НАҚТЫ ФАКТ'),
+          visualQuery: visBase,
+          frameIdx: 1
+        },
+        {
+          stage: '1-Факт (Дерек)',
+          dur: Math.max(4, Math.min(8, Math.round(facts[0].split(/\s+/).length / 2.3))),
+          text: facts[0],
+          overlayText: deriveShortHookFromText(facts[0], '1-ФАКТ'),
+          visualQuery: visBase,
+          frameIdx: 2
+        }
+      ];
+
+      if (facts[1]) {
+        scenes.push({
+          stage: '2-Факт (Терең талдау)',
+          dur: Math.max(4, Math.min(8, Math.round(facts[1].split(/\s+/).length / 2.3))),
+          text: facts[1],
+          overlayText: deriveShortHookFromText(facts[1], '2-ФАКТ'),
+          visualQuery: mapVisualQueryLocal(`${research.query} detail`) || visBase,
+          frameIdx: 3
+        });
+      }
+
+      if (facts[2]) {
+        scenes.push({
+          stage: '3-Инсайт',
+          dur: Math.max(4, Math.min(8, Math.round(facts[2].split(/\s+/).length / 2.3))),
+          text: facts[2],
+          overlayText: deriveShortHookFromText(facts[2], 'МАҢЫЗДЫ ДЕТАЛЬ'),
+          visualQuery: visBase,
+          frameIdx: 4
+        });
+      }
+
+      scenes.push({
+        stage: 'Қорытынды (CTA)',
+        dur: 4,
+        text: `Осы тақырыптағы ең қызық дерек осы! Пікірде өз ойыңды жаз да, роликті сақтап ал!`,
+        overlayText: 'САҚТАП АЛ! ✨',
+        visualQuery: visBase,
+        frameIdx: 0
+      });
+
+      return {
+        ...base,
+        id: 'proj-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        title: topicTitle,
+        searchQuery: visBase,
+        scenes
       };
     }
 
