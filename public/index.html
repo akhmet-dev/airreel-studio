@@ -1216,23 +1216,90 @@
     }
 
     @media (max-width: 760px) {
+      html, body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+      input, textarea, select { font-size: 16px !important; }
       .photo-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .scene-item { grid-template-columns: 60px minmax(0, 1fr); }
       .scene-thumb-mini { width: 60px; height: 46px; }
       .dock-tab { padding: 0 12px; font-size: 12px; }
-      .left-tools-col { top: 12px; left: 12px; flex-direction: row; gap: 6px; overflow-x: auto; max-width: calc(100vw - 24px); }
+
+      /* Mobile Cinema Editor: Zero-overlap 3-zone layout */
+      .top-center-bar {
+        top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+        left: 10px !important;
+        right: 10px !important;
+        transform: none !important;
+        width: auto !important;
+        max-width: none !important;
+        justify-content: space-between;
+        gap: 6px !important;
+      }
+      .title-pill { flex: 1; min-width: 0; height: 36px; padding: 0 10px; }
+      .ed-title-input { width: 100% !important; min-width: 0; font-size: 13px !important; }
+      .left-tools-col {
+        top: calc(54px + env(safe-area-inset-top, 0px)) !important;
+        left: 10px !important;
+        right: 10px !important;
+        flex-direction: row !important;
+        gap: 6px !important;
+        overflow-x: auto;
+        scrollbar-width: none;
+        max-width: none !important;
+        padding-bottom: 2px;
+      }
+      .left-tools-col::-webkit-scrollbar { display: none; }
       .tool-circle { width: 34px; height: 34px; flex-shrink: 0; }
-      .top-center-bar { top: 56px; }
-      .assistant-dock { top: auto; bottom: 162px; left: 12px; right: 12px; flex-direction: column; max-height: 44vh; }
-      .prompt-panel { width: 100%; padding: 14px; }
-      .prompt-prose { min-height: 70px; max-height: 92px; }
-      .assistant-dock.wing-open .photo-wing { width: 100%; height: 116px; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.14); padding: 10px 12px; }
+      .tool-tip { display: none !important; }
+
+      .assistant-dock {
+        top: auto !important;
+        bottom: calc(174px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 10px !important;
+        right: 10px !important;
+        flex-direction: column !important;
+        max-height: 38dvh !important;
+        overflow-y: auto !important;
+        border-radius: 20px !important;
+      }
+      .assistant-dock.mobile-collapsed {
+        max-height: 52px !important;
+        overflow: hidden !important;
+      }
+      .assistant-dock.mobile-collapsed .prompt-panel > :not(.prompt-head) {
+        display: none !important;
+      }
+      .photo-wing { display: none !important; }
+      .assistant-dock.wing-open .photo-wing {
+        display: flex !important;
+        width: 100% !important;
+        height: 118px !important;
+        border-right: 0 !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 10px 12px !important;
+      }
+      .prompt-panel { width: 100% !important; padding: 12px !important; gap: 8px !important; }
+      .prompt-prose { min-height: 62px !important; max-height: 86px !important; font-size: 14px !important; }
+      .ed-ai-feed { max-height: 140px !important; }
       .wing-grid { display: flex; overflow-x: auto; gap: 8px; }
-      .wing-photo-card { flex: 0 0 110px; }
-      .bottom-dock { left: 12px; right: 12px; bottom: 10px; }
-      .clip-pill { height: 38px; flex: 0 0 118px; }
+      .wing-photo-card { flex: 0 0 104px; }
+
+      .bottom-dock {
+        left: 10px !important;
+        right: 10px !important;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 6px !important;
+      }
+      .scrubber-track { height: 16px; }
+      .ruler-row { font-size: 10px; }
+      .clip-pill { height: 34px !important; flex: 0 0 96px; }
+      .bottom-controls { gap: 6px !important; }
+      .ctrl-row-group { gap: 5px !important; }
+      .dark-circle-btn { width: 32px !important; height: 32px !important; }
+      .lime-pill { height: 28px !important; padding: 0 10px !important; font-size: 11px !important; }
       .hide-sm { display: none !important; }
+      .mobile-only-btn { display: inline-flex !important; }
     }
+    .mobile-only-btn { display: none; }
   
     /* Luxury Studio Typography & Cinema Storyboard Polish */
     body {
@@ -1715,9 +1782,7 @@
       #zoom-stage-input { width: 145px !important; font-size: 16px !important; }
       .strip-search-input { width: 145px !important; }
 
-      /* Mobile Cinema Editor polish */
-      .prompt-panel { width: 100% !important; }
-      .ed-ai-feed { max-height: 84px !important; }
+      /* Mobile Cinema Editor polish (handled cleanly in main 760px block) */
     }
 
     /* Cloud Auth Pill + Channel Auto-Analyzer Preview + Saved Projects Sync */
@@ -2635,8 +2700,6 @@
       .dock-tab { padding: 7px 10px; font-size: 11px; white-space: nowrap; }
       .tpl-modal-card { padding: 15px 14px !important; }
       .confirm-card, .help-card { padding: 16px 16px !important; }
-      .top-center-bar { top: 12px; gap: 6px; max-width: 92vw; }
-      .ed-title-input { width: 110px !important; font-size: 12px !important; }
     }
     .kbd-chip {
       display: inline-block;
@@ -2859,9 +2922,12 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.21 1.21 0 0 0 1.72 0L21.64 5.36a1.21 1.21 0 0 0 0-1.72Z"/></svg>
             <span id="prompt-heading">Сценарий · 01</span>
           </div>
-          <button id="btn-wand-photos" type="button" class="lime-wand-btn" title="Кадр ұсыну" aria-label="Кадр ұсыну">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.21 1.21 0 0 0 1.72 0L21.64 5.36a1.21 1.21 0 0 0 0-1.72Z"/></svg>
-          </button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button id="btn-mobile-panel-toggle" type="button" class="text-opt-btn mobile-only-btn" style="height:28px;padding:0 9px;font-size:11px;">▾ Жасыру</button>
+            <button id="btn-wand-photos" type="button" class="lime-wand-btn" title="Кадр ұсыну" aria-label="Кадр ұсыну">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.21 1.21 0 0 0 1.72 0L21.64 5.36a1.21 1.21 0 0 0 0-1.72Z"/></svg>
+            </button>
+          </div>
         </div>
 
         <div id="panel-mode-script">
@@ -8124,22 +8190,45 @@
       }
     });
 
+    let forgotCooldownSec = 0;
     document.getElementById('btn-auth-forgot')?.addEventListener('click', async () => {
+      if (forgotCooldownSec > 0) return;
       const email = document.getElementById('auth-email-input').value.trim();
-      if (!email || !email.includes('@')) {
-        showAuthFeedback('Құпиясөзді қалпына келтіру үшін алдымен электрондық поштаңызды жазыңыз.', false);
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAuthFeedback('Құпиясөзді қалпына келтіру үшін дұрыс электрондық поштаңызды жазыңыз (мысалы: name@mail.kz).', false);
         return;
       }
       if (!window.AirReelCloud?.ready) {
         showAuthFeedback('Жүйе дайындалуда — сәлден соң қайта басыңыз.', false);
         return;
       }
+      const btn = document.getElementById('btn-auth-forgot');
       try {
         await window.AirReelCloud.resetPassword(email);
-        showAuthFeedback(`Құпиясөзді қалпына келтіру сілтемесі ${email} поштасына жіберілді!`, true);
+        showAuthFeedback(`Құпиясөзді қалпына келтіру сілтемесі ${email} поштасына жіберілді! Егер бұрын Google арқылы кірген болсаңыз, құпиясөзсіз «Google арқылы жалғастыру» арқылы кіре аласыз.`, true);
+        forgotCooldownSec = 60;
+        btn.disabled = true;
+        const iv = setInterval(() => {
+          forgotCooldownSec -= 1;
+          if (forgotCooldownSec <= 0) {
+            clearInterval(iv);
+            btn.disabled = false;
+            btn.textContent = 'Құпиясөзді ұмыттыңыз ба?';
+          } else {
+            btn.textContent = `Қайта жіберу (${forgotCooldownSec}с)`;
+          }
+        }, 1000);
       } catch (err) {
         showAuthFeedback(mapAuthErrorMessage(err), false);
       }
+    });
+
+    document.getElementById('btn-mobile-panel-toggle')?.addEventListener('click', () => {
+      const dock = document.getElementById('assistant-dock');
+      const btn = document.getElementById('btn-mobile-panel-toggle');
+      if (!dock || !btn) return;
+      const collapsed = dock.classList.toggle('mobile-collapsed');
+      btn.textContent = collapsed ? '▴ Панель' : '▾ Жасыру';
     });
 
     document.getElementById('btn-auth-google').addEventListener('click', async () => {
@@ -8613,7 +8702,10 @@
       },
       async resetPassword(email) {
         if (!fbAuth) throw new Error('Auth дайын емес');
-        await sendPasswordResetEmail(fbAuth, email);
+        await sendPasswordResetEmail(fbAuth, email, {
+          url: window.location.origin + '/',
+          handleCodeInApp: false
+        });
       },
       async saveChannelProfile(profile) {
         if (!fbDb || !currentUser || !profile) return;
