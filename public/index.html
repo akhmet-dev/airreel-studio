@@ -2818,75 +2818,76 @@
     }
     #editor-view.editor-view.hidden { display: none !important; }
 
-    /* 1. Top Studio Header (48px) */
+    /* 1. Top Studio Header (44px) */
     .nle-topbar {
-      height: 48px;
+      height: 44px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 0 14px;
+      gap: 8px;
+      padding: 0 12px;
       background: #12151d;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       z-index: 30;
     }
-    .nle-top-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .nle-top-center { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+    .nle-top-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .nle-top-center { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
     .nle-icon-btn {
-      height: 32px;
-      min-width: 32px;
-      padding: 0 9px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.06);
-      color: #e5e7eb;
-      font-size: 12px;
+      height: 28px;
+      min-width: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.05);
+      color: #d1d5db;
+      font-size: 11px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    .nle-icon-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.22); }
+    .nle-icon-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.2); color: #fff; }
+    .nle-icon-btn.active { background: rgba(216, 247, 98, 0.14); border-color: rgba(216, 247, 98, 0.4); color: #d8f762; }
     .nle-export-btn {
-      height: 32px;
-      padding: 0 14px;
-      border-radius: 10px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 8px;
       border: none;
-      background: linear-gradient(135deg, #22d3ee 0%, #d8f762 100%);
+      background: #d8f762;
       color: #090d0b;
-      font-size: 12px;
-      font-weight: 800;
+      font-size: 11px;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 4px 16px rgba(34, 211, 238, 0.25);
     }
     .nle-export-btn:hover { filter: brightness(1.06); }
     .nle-title-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      max-width: 280px;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      max-width: 240px;
     }
     .nle-title-wrap .ed-title-input {
       background: transparent;
       border: none;
       outline: none;
-      color: #fff;
-      font-size: 13px;
+      color: #f3f4f6;
+      font-size: 12px;
       font-weight: 600;
-      width: 185px;
+      width: 165px;
       min-width: 0;
     }
 
@@ -3054,28 +3055,30 @@
 
     /* Player Transport Strip */
     .nle-transport {
-      height: 40px;
+      height: 36px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px;
+      padding: 0 12px;
       background: #10131b;
       border-top: 1px solid rgba(255, 255, 255, 0.07);
       gap: 8px;
     }
     .nle-timecode {
-      font-size: 11.5px;
+      font-size: 11px;
       color: #d1d5db;
       font-weight: 600;
-      min-width: 92px;
+      font-variant-numeric: tabular-nums;
+      min-width: 112px;
+      letter-spacing: 0.01em;
     }
     .nle-transport-mid { display: flex; align-items: center; gap: 6px; }
     .nle-transport-right { display: flex; align-items: center; gap: 6px; }
 
-    /* 3. Bottom Multi-Track Timeline (186px) */
+    /* 3. Bottom Multi-Track Timeline (178px) */
     .nle-timeline {
-      height: 186px;
+      height: 178px;
       flex-shrink: 0;
       background: #10131a;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
@@ -3084,7 +3087,7 @@
       z-index: 25;
     }
     .nle-tl-bar {
-      height: 38px;
+      height: 34px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -3107,23 +3110,61 @@
       gap: 5px;
       overflow-x: auto;
       overflow-y: hidden;
+      position: relative;
     }
-    .nle-tl-tracks .scrubber-track { height: 14px; }
-    .nle-tl-tracks .ruler-row { font-size: 10px; opacity: 0.72; }
+    /* CapCut-style Millisecond Scrubber & Continuous Playhead */
+    .nle-tl-tracks .scrubber-track {
+      height: 16px;
+      touch-action: none;
+      user-select: none;
+      cursor: ew-resize;
+      z-index: 12;
+      position: relative;
+    }
+    .nle-tl-tracks .scrubber-line {
+      height: 2px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 2px;
+    }
+    .nle-tl-tracks .scrubber-handle {
+      width: 10px;
+      height: 12px;
+      padding: 0;
+      border-radius: 3px 3px 5px 5px;
+      background: #ffffff;
+      color: transparent;
+      font-size: 0;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      left: 0%;
+    }
+    .nle-tl-tracks .scrubber-handle::after {
+      content: "";
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1.5px;
+      height: 122px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+    .nle-tl-tracks .ruler-row { font-size: 9.5px; opacity: 0.68; pointer-events: none; }
     .nle-track-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      min-height: 22px;
+      gap: 8px;
+      min-height: 20px;
     }
     .nle-track-lbl {
-      width: 24px;
+      width: 22px;
       height: 20px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.06);
       color: #9ca3af;
       font-size: 10px;
-      font-weight: 800;
+      font-weight: 700;
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -3135,13 +3176,13 @@
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .nle-text-chip {
+    .nle-text-chip, .tl-text-chip {
       height: 20px;
       padding: 0 8px;
       border-radius: 6px;
-      background: rgba(216, 247, 98, 0.14);
-      border: 1px solid rgba(216, 247, 98, 0.32);
-      color: #e4fb8f;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #d1d5db;
       font-size: 10px;
       font-weight: 600;
       display: inline-flex;
@@ -3151,14 +3192,19 @@
       text-overflow: ellipsis;
       cursor: pointer;
     }
+    .tl-text-chip.active {
+      background: rgba(216, 247, 98, 0.14);
+      border-color: rgba(216, 247, 98, 0.42);
+      color: #d8f762;
+    }
     .nle-audio-track {
       flex: 1;
-      height: 22px;
+      height: 20px;
       border-radius: 6px;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(168, 85, 247, 0.22));
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       color: #bae6fd;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
       padding: 0 10px;
       display: flex;
@@ -3169,36 +3215,62 @@
     .nle-tl-tracks .clips-row {
       flex: 1;
       gap: 6px;
+      padding: 2px 0;
     }
     .nle-tl-tracks .clip-pill {
-      height: 44px !important;
-      border-radius: 9px;
+      height: 40px !important;
+      border-radius: 8px;
+      flex: 1 0 72px;
+      border-width: 1.5px;
+    }
+    .nle-tl-tracks .clip-handle {
+      top: 0;
+      bottom: 0;
+      transform: none;
+      width: 11px;
+      height: 100%;
+      border-radius: 0;
+      background: rgba(216, 247, 98, 0.92);
+      color: #0b0e08;
+      font-size: 9px;
+      font-weight: 800;
+    }
+    .nle-tl-tracks .clip-handle:hover { transform: none; filter: brightness(1.06); }
+    .nle-tl-tracks .clip-handle.left { left: 0; border-radius: 6px 0 0 6px; }
+    .nle-tl-tracks .clip-handle.right { right: 0; border-radius: 0 6px 6px 0; }
+    .nle-tl-tracks .playhead-needle { display: none !important; }
+    .nle-tl-tracks .clip-dur-tag {
+      bottom: 3px;
+      padding: 1px 5px;
+      font-size: 9px;
+      border-radius: 5px;
     }
 
     /* CapCut Mobile Bottom Dock (Hidden on Desktop) */
     .nle-mobile-dock {
       display: none;
-      height: calc(54px + env(safe-area-inset-bottom, 0px));
-      padding: 4px 6px env(safe-area-inset-bottom, 0px);
+      height: calc(50px + env(safe-area-inset-bottom, 0px));
+      padding: 4px 10px env(safe-area-inset-bottom, 0px);
       background: #12151d;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
       overflow-x: auto;
       scrollbar-width: none;
-      gap: 4px;
+      gap: 6px;
       flex-shrink: 0;
       z-index: 32;
     }
     .nle-mobile-dock::-webkit-scrollbar { display: none; }
     .nle-mob-tool {
       flex: 0 0 auto;
-      min-width: 58px;
-      height: 44px;
+      min-width: 52px;
+      height: 40px;
+      padding: 0 6px;
       border: none;
-      border-radius: 10px;
+      border-radius: 9px;
       background: transparent;
       color: #9ca3af;
-      font-size: 10px;
-      font-weight: 700;
+      font-size: 9.5px;
+      font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -3207,7 +3279,7 @@
       cursor: pointer;
     }
     .nle-mob-tool.active {
-      background: rgba(216, 247, 98, 0.16);
+      background: rgba(216, 247, 98, 0.14);
       color: #d8f762;
     }
     .nle-sheet-close { display: none; }
@@ -3221,8 +3293,8 @@
       .nle-left-pane.tablet-open {
         display: flex;
         position: fixed;
-        top: 48px;
-        bottom: 186px;
+        top: 44px;
+        bottom: 178px;
         left: 0;
         width: 290px;
         z-index: 35;
@@ -3233,9 +3305,11 @@
 
     /* Mobile CapCut 4-Layer Mode (<= 768px): Video NEVER covered! */
     @media (max-width: 768px) {
-      .nle-topbar { height: calc(44px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 8px 0; gap: 6px; }
-      .nle-title-wrap { max-width: 145px; padding: 0 8px; }
-      .nle-title-wrap .ed-title-input { width: 100%; font-size: 12px !important; }
+      .nle-topbar { height: calc(40px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 10px 0; gap: 6px; }
+      .nle-icon-btn { height: 26px; min-width: 26px; padding: 0 7px; font-size: 10.5px; border-radius: 7px; }
+      .nle-export-btn { height: 26px; padding: 0 10px; font-size: 10.5px; border-radius: 7px; }
+      .nle-title-wrap { height: 26px; max-width: 118px; padding: 0 7px; border-radius: 7px; }
+      .nle-title-wrap .ed-title-input { width: 100%; font-size: 11px !important; }
       #ed-autosave-badge, .hide-mob-nle { display: none !important; }
       .nle-workspace {
         display: flex;
@@ -3244,25 +3318,28 @@
         background: #090b10;
       }
       .nle-center-pane { flex: 1 1 auto; min-height: 28dvh; }
-      .nle-stage-wrap { padding: 8px; }
+      .nle-stage-wrap { padding: 10px 12px; }
       .nle-transport { height: 34px; padding: 0 10px; }
+      .nle-timecode { font-size: 10.5px; min-width: 104px; }
       .nle-left-pane, .nle-right-pane {
         display: none;
         flex-shrink: 0;
         max-height: 36dvh;
         border-top: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 18px 18px 0 0;
+        border-radius: 16px 16px 0 0;
       }
       .nle-left-pane.mob-sheet-open, .nle-right-pane.mob-sheet-open {
         display: flex !important;
       }
       .nle-sheet-close { display: inline-flex !important; }
-      .nle-timeline { height: 118px; }
-      .nle-tl-bar { height: 32px; padding: 0 8px; }
+      .nle-timeline { height: 116px; }
+      .nle-tl-bar { height: 32px; padding: 0 10px; }
+      .nle-tl-tools { gap: 6px; }
       .nle-tl-zoom { display: none; }
       .nle-track-audio-wrap { display: none; }
-      .nle-tl-tracks { padding: 4px 8px; gap: 4px; }
-      .nle-tl-tracks .clip-pill { height: 34px !important; }
+      .nle-tl-tracks { padding: 5px 10px 6px; gap: 4px; }
+      .nle-tl-tracks .scrubber-handle::after { height: 68px; }
+      .nle-tl-tracks .clip-pill { height: 34px !important; flex: 1 0 64px; }
       .nle-mobile-dock { display: flex; }
     }
   </style>
@@ -3304,8 +3381,8 @@
     </header>
 
     <div id="mobile-main-tabs" class="mobile-main-tabs oy-glass" role="tablist">
-      <button type="button" class="mobile-main-tab active" data-mob-main="chat">💬 ИИ Студия</button>
-      <button type="button" class="mobile-main-tab" data-mob-main="board">🎬 Сториборд</button>
+      <button type="button" class="mobile-main-tab active" data-mob-main="chat">Студия</button>
+      <button type="button" class="mobile-main-tab" data-mob-main="board">Сториборд</button>
     </div>
 
     <main id="main-desktop-grid" class="desktop-grid" data-mob-tab="chat">
@@ -3400,7 +3477,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" x2="5" y1="12" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
           <span class="hide-mob-nle">Басты бет</span>
         </button>
-        <span id="ed-autosave-badge" class="autosave-pill saved">☁ Автосақталды</span>
+        <span id="ed-autosave-badge" class="autosave-pill saved">Автосақталды</span>
       </div>
 
       <div class="nle-top-center">
@@ -3432,18 +3509,26 @@
       <!-- Left Pane: AI Director + Pixabay Media Library -->
       <aside id="nle-left-pane" class="nle-pane nle-left-pane">
         <div class="nle-pane-tabs">
-          <button id="nle-left-tab-ai" type="button" class="nle-tab-btn active">✦ ИИ Режиссер</button>
-          <button id="nle-left-tab-media" type="button" class="nle-tab-btn">▣ Медиа</button>
-          <button id="btn-close-left-sheet" type="button" class="nle-tab-btn nle-sheet-close" style="margin-left:auto;color:#d8f762;">✓ Дайын</button>
+          <button id="nle-left-tab-ai" type="button" class="nle-tab-btn active">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Режиссер</span>
+          </button>
+          <button id="nle-left-tab-media" type="button" class="nle-tab-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <span>Медиа</span>
+          </button>
+          <button id="btn-close-left-sheet" type="button" class="nle-tab-btn nle-sheet-close" style="margin-left:auto;color:#d8f762;">Дайын</button>
         </div>
 
         <div id="nle-left-ai-body" class="nle-pane-body">
-          <div style="font-size:11.5px;color:#9ca3af;line-height:1.4;">
-            ИИ-ге кез келген команда беріңіз немесе <strong style="color:#d8f762;">✦</strong> басып әр сахнаны автоматты талдатыңыз.
+          <div style="font-size:11px;color:#9ca3af;line-height:1.4;">
+            Команда жазыңыз немесе аудит батырмасын басып әр сахнаны тексеріңіз.
           </div>
           <div id="ed-ai-feed" class="ed-ai-feed"></div>
           <form id="ed-ai-form" class="ed-ai-bar" style="margin-top:auto;">
-            <button id="btn-ed-ai-audit" type="button" class="ed-ai-send" style="background:rgba(216,247,98,0.16);color:#d8f762;border:1px solid rgba(216,247,98,0.42);outline:none;font-size:13px;" title="ИИ Аудит: әр сахнаны талдап түзету" aria-label="ИИ Аудит">✦</button>
+            <button id="btn-ed-ai-audit" type="button" class="ed-ai-send" style="background:rgba(216,247,98,0.14);color:#d8f762;border:1px solid rgba(216,247,98,0.38);outline:none;" title="Аудит: әр сахнаны талдап түзету" aria-label="Аудит">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
             <button id="btn-ed-mic" type="button" class="mic-btn" title="Дауыспен команда беру" aria-label="Дауыспен команда">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
             </button>
@@ -3503,16 +3588,16 @@
         </div>
 
         <div class="nle-transport">
-          <span id="nle-timecode" class="nle-timecode mono">00:00 / 00:35</span>
+          <span id="nle-timecode" class="nle-timecode mono">00:00.00 / 00:35.00</span>
           <div class="nle-transport-mid">
-            <button id="btn-prev-scene" type="button" class="dark-circle-btn" style="width:30px;height:30px;" aria-label="Алдыңғы"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg></button>
-            <button id="btn-play-toggle" type="button" class="dark-circle-btn" style="width:32px;height:32px;background:var(--lime);color:#0b0f0b;" aria-label="Ойнату"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
-            <button id="btn-next-scene" type="button" class="dark-circle-btn" style="width:30px;height:30px;" aria-label="Келесі"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg></button>
+            <button id="btn-prev-scene" type="button" class="dark-circle-btn" style="width:26px;height:26px;" aria-label="Алдыңғы"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg></button>
+            <button id="btn-play-toggle" type="button" class="dark-circle-btn" style="width:28px;height:28px;background:var(--lime);color:#0b0f0b;" aria-label="Ойнату"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
+            <button id="btn-next-scene" type="button" class="dark-circle-btn" style="width:26px;height:26px;" aria-label="Келесі"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg></button>
           </div>
           <div class="nle-transport-right">
-            <button id="btn-toggle-guide" type="button" class="nle-icon-btn" style="height:26px;font-size:11px;" title="Қауіпсіз аймақ (Safe Zone)">Шекара</button>
-            <button id="pill-lut" type="button" class="nle-icon-btn hide-mob-nle" style="height:26px;font-size:11px;">Табиғи</button>
-            <button id="pill-duration" type="button" class="nle-icon-btn mono hide-mob-nle" style="height:26px;font-size:11px;">35s</button>
+            <button id="btn-toggle-guide" type="button" class="nle-icon-btn" style="height:24px;font-size:10.5px;" title="Қауіпсіз аймақ (Safe Zone)">Шекара</button>
+            <button id="pill-lut" type="button" class="nle-icon-btn hide-mob-nle" style="height:24px;font-size:10.5px;">Табиғи</button>
+            <button id="pill-duration" type="button" class="nle-icon-btn mono hide-mob-nle" style="height:24px;font-size:10.5px;">35s</button>
           </div>
         </div>
       </main>
@@ -3526,13 +3611,13 @@
           <button id="tool-anim" type="button" class="nle-tab-btn">Анимация</button>
           <button id="tool-color" type="button" class="nle-tab-btn">Түс</button>
           <button id="tool-music" type="button" class="nle-tab-btn">Дыбыс</button>
-          <button id="btn-close-right-sheet" type="button" class="nle-tab-btn nle-sheet-close" style="margin-left:auto;color:#d8f762;">✓ Дайын</button>
+          <button id="btn-close-right-sheet" type="button" class="nle-tab-btn nle-sheet-close" style="margin-left:auto;color:#d8f762;">Дайын</button>
         </div>
 
         <div class="nle-pane-body">
           <div class="prompt-head" style="margin-bottom:2px;">
-            <span id="prompt-heading" style="font-size:13px;font-weight:700;color:#fff;">Сценарий · 01</span>
-            <button id="btn-wand-photos" type="button" class="nle-icon-btn" style="height:26px;font-size:11px;color:#d8f762;border-color:rgba(216,247,98,0.35);" title="Кадр таңдау">✦ Кадр</button>
+            <span id="prompt-heading" style="font-size:12.5px;font-weight:700;color:#fff;">Сценарий · 01</span>
+            <button id="btn-wand-photos" type="button" class="nle-icon-btn" style="height:24px;font-size:10.5px;color:#d8f762;border-color:rgba(216,247,98,0.32);" title="Авто-дизайн">Авто-баптау</button>
           </div>
 
           <div id="panel-mode-script">
@@ -3737,23 +3822,40 @@
     <footer class="nle-timeline">
       <div class="nle-tl-bar">
         <div class="nle-tl-tools">
-          <button id="ed-add-scene" type="button" class="nle-icon-btn" style="height:28px;" title="Сахна қосу">+ Сахна</button>
-          <button id="ed-split-scene" type="button" class="nle-icon-btn" style="height:28px;" title="Сахнаны бөлу (S)">✂ Бөлу</button>
-          <button id="ed-dup-scene" type="button" class="nle-icon-btn" style="height:28px;" title="Сахнаны көшіру (D)">⧉ Көшіру</button>
-          <button id="btn-delete-scene" type="button" class="nle-icon-btn" style="height:28px;" title="Сахнаны өшіру">🗑</button>
-          <button id="btn-prompt-wave" type="button" class="nle-icon-btn hide-mob-nle" style="height:28px;" title="Авто-тайминг">⚡ Ырғақ</button>
-          <button id="btn-toggle-wing" type="button" class="nle-icon-btn hide-mob-nle" style="height:28px;" title="Медиа кадрлар">▣ Медиа</button>
+          <button id="ed-add-scene" type="button" class="nle-icon-btn" style="height:24px;font-size:10.5px;" title="Сахна қосу">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Сахна</span>
+          </button>
+          <button id="ed-split-scene" type="button" class="nle-icon-btn" style="height:24px;font-size:10.5px;" title="Сахнаны бөлу (S)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+            <span>Бөлу</span>
+          </button>
+          <button id="ed-dup-scene" type="button" class="nle-icon-btn" style="height:24px;font-size:10.5px;" title="Сахнаны көшіру (D)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Көшіру</span>
+          </button>
+          <button id="btn-delete-scene" type="button" class="nle-icon-btn" style="height:24px;width:26px;padding:0;" title="Сахнаны өшіру" aria-label="Сахнаны өшіру">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+          <button id="btn-prompt-wave" type="button" class="nle-icon-btn hide-mob-nle" style="height:24px;font-size:10.5px;" title="Авто-тайминг">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            <span>Ырғақ</span>
+          </button>
+          <button id="btn-toggle-wing" type="button" class="nle-icon-btn hide-mob-nle" style="height:24px;font-size:10.5px;" title="Медиа кадрлар">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <span>Медиа</span>
+          </button>
           <button id="btn-prompt-send" type="button" class="hidden" aria-hidden="true"></button>
         </div>
         <div class="nle-tl-zoom">
           <span>Масштаб</span>
-          <input id="tl-zoom-range" type="range" min="0.7" max="2.2" step="0.1" value="1" style="width:84px;accent-color:var(--lime);" />
+          <input id="tl-zoom-range" type="range" min="0.7" max="2.2" step="0.1" value="1" style="width:76px;accent-color:var(--lime);" />
         </div>
       </div>
 
       <div class="nle-tl-tracks">
         <div id="scrubber-track" class="scrubber-track">
-          <div class="scrubber-line"><div id="scrubber-handle" class="scrubber-handle">&lt; &nbsp; &gt;</div></div>
+          <div class="scrubber-line"><div id="scrubber-handle" class="scrubber-handle"></div></div>
         </div>
         <div id="ruler-row" class="ruler-row mono"></div>
         <div class="nle-track-row hide-mob-nle">
@@ -3761,11 +3863,15 @@
           <div id="tl-text-track" class="nle-text-track"></div>
         </div>
         <div class="nle-track-row">
-          <span class="nle-track-lbl" title="Видео клиптер">🎬</span>
+          <span class="nle-track-lbl" title="Видео клиптер">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/></svg>
+          </span>
           <div id="clips-row" class="clips-row"></div>
         </div>
         <div class="nle-track-row nle-track-audio-wrap">
-          <span class="nle-track-lbl" title="Аудио жолағы">♫</span>
+          <span class="nle-track-lbl" title="Аудио жолағы">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </span>
           <div id="tl-audio-track" class="nle-audio-track">
             <span id="tl-audio-label">Кино · 75% · Fade In/Out</span>
             <span class="mono" style="font-size:10px;opacity:0.8;">Аудионы баптау ›</span>
@@ -3774,16 +3880,40 @@
       </div>
     </footer>
 
-    <!-- 4. CapCut Mobile Bottom Tab Bar (<= 768px) -->
+    <!-- 4. CapCut Mobile Bottom Tab Bar (<= 768px) — Ultra-clean Monochrome SVGs -->
     <nav id="nle-mobile-dock" class="nle-mobile-dock" aria-label="Мобильді редактор құралдары">
-      <button type="button" class="nle-mob-tool" data-mob-nle="ai"><span>✦</span><span>ИИ</span></button>
-      <button type="button" class="nle-mob-tool" data-mob-nle="media"><span>▣</span><span>Медиа</span></button>
-      <button type="button" class="nle-mob-tool" data-mob-nle="script"><span>✎</span><span>Сценарий</span></button>
-      <button type="button" class="nle-mob-tool" data-mob-nle="text"><span>T</span><span>Текст</span></button>
-      <button type="button" class="nle-mob-tool" data-mob-nle="subtitles"><span>💬</span><span>Субтитр</span></button>
-      <button type="button" class="nle-mob-tool" data-mob-nle="anim"><span>⚡</span><span>Анимация</span></button>
-      <button type="button" class="nle-mob-tool" data-mob-nle="color"><span>🎨</span><span>Түс</span></button>
-      <button type="button" class="nle-mob-tool" data-mob-nle="audio"><span>♫</span><span>Дыбыс</span></button>
+      <button type="button" class="nle-mob-tool" data-mob-nle="media">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+        <span>Медиа</span>
+      </button>
+      <button type="button" class="nle-mob-tool" data-mob-nle="script">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Сценарий</span>
+      </button>
+      <button type="button" class="nle-mob-tool" data-mob-nle="text">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+        <span>Текст</span>
+      </button>
+      <button type="button" class="nle-mob-tool" data-mob-nle="subtitles">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="13" x2="12" y2="13"/><line x1="14" y1="13" x2="18" y2="13"/><line x1="6" y1="16" x2="15" y2="16"/></svg>
+        <span>Субтитр</span>
+      </button>
+      <button type="button" class="nle-mob-tool" data-mob-nle="anim">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        <span>Анимация</span>
+      </button>
+      <button type="button" class="nle-mob-tool" data-mob-nle="color">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+        <span>Түс</span>
+      </button>
+      <button type="button" class="nle-mob-tool" data-mob-nle="audio">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Дыбыс</span>
+      </button>
+      <button type="button" class="nle-mob-tool" data-mob-nle="ai">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Чат</span>
+      </button>
     </nav>
 
     <div id="swarm-layer" class="swarm-layer" aria-hidden="true"></div>
@@ -4274,7 +4404,7 @@
       }
       const now = new Date();
       const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      updateAutoSaveBadges('saved', signed ? `☁ Автосақталды ${hhmm}` : `✓ Сақталды ${hhmm}`);
+      updateAutoSaveBadges('saved', signed ? `Автосақталды ${hhmm}` : `Сақталды ${hhmm}`);
       if (!silent) showToast('Жоба сақталды!');
       return snap;
     }
@@ -5249,7 +5379,7 @@
 
       if (mainSelectedIdx >= project.scenes.length) mainSelectedIdx = Math.max(0, project.scenes.length - 1);
       const mobBoardTab = document.querySelector('#mobile-main-tabs [data-mob-main="board"]');
-      if (mobBoardTab) mobBoardTab.textContent = `🎬 Сториборд (${project.scenes.length})`;
+      if (mobBoardTab) mobBoardTab.textContent = `Сториборд (${project.scenes.length})`;
 
       const old = document.getElementById('active-studio-card');
       if (old) old.remove();
@@ -5903,8 +6033,8 @@
       nleLeftTab = tab === 'media' ? 'media' : 'ai';
       document.getElementById('nle-left-tab-ai')?.classList.toggle('active', nleLeftTab === 'ai');
       document.getElementById('nle-left-tab-media')?.classList.toggle('active', nleLeftTab === 'media');
-      document.getElementById('nle-pane-ai')?.classList.toggle('hidden', nleLeftTab !== 'ai');
-      document.getElementById('nle-pane-media')?.classList.toggle('hidden', nleLeftTab !== 'media');
+      document.getElementById('nle-left-ai-body')?.classList.toggle('hidden', nleLeftTab !== 'ai');
+      document.getElementById('nle-left-media-body')?.classList.toggle('hidden', nleLeftTab !== 'media');
       if (nleLeftTab === 'media') {
         wingOpen = true;
         document.getElementById('btn-toggle-wing')?.classList.add('active');
@@ -5935,10 +6065,13 @@
     }
 
     function fmtTimecode(sec) {
-      const s = Math.max(0, Math.floor(sec || 0));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      const clamped = Math.max(0, Number(sec) || 0);
+      const totalMs = Math.round(clamped * 100);
+      const cs = totalMs % 100;
+      const wholeSec = Math.floor(totalMs / 100);
+      const m = Math.floor(wholeSec / 60);
+      const r = wholeSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
     }
 
     function syncElapsed(idx) {
@@ -5949,10 +6082,10 @@
     }
 
     function updateScrubber() {
-      const tot = Math.max(1, totalDur());
+      const tot = Math.max(0.01, totalDur());
       const pct = Math.min(100, Math.max(0, (playback.elapsed / tot) * 100));
       const handle = document.getElementById('scrubber-handle');
-      if (handle) handle.style.left = `clamp(26px, ${pct.toFixed(1)}%, calc(100% - 26px))`;
+      if (handle) handle.style.left = `clamp(5px, ${pct.toFixed(3)}%, calc(100% - 5px))`;
       const tc = document.getElementById('nle-timecode');
       if (tc) tc.textContent = `${fmtTimecode(playback.elapsed)} / ${fmtTimecode(tot)}`;
     }
@@ -9480,6 +9613,51 @@
           const row = document.getElementById('clips-row');
           if (row) row.style.minWidth = `${Math.round(z * 100)}%`;
         });
+      }
+
+      // 2b. Millisecond-Smooth CapCut Scrubber Drag (Mouse + Touch)
+      const scrubTrack = document.getElementById('scrubber-track');
+      if (scrubTrack) {
+        let scrubbing = false;
+        const seekAtClientX = (clientX) => {
+          const rect = scrubTrack.getBoundingClientRect();
+          const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / Math.max(1, rect.width)));
+          const tot = Math.max(0.01, totalDur());
+          playback.elapsed = ratio * tot;
+          let acc = 0, found = 0;
+          for (let i = 0; i < project.scenes.length; i++) {
+            const d = Number(project.scenes[i].dur) || 4;
+            if (playback.elapsed < acc + d || i === project.scenes.length - 1) { found = i; break; }
+            acc += d;
+          }
+          if (found !== activeIdx) {
+            activeIdx = found;
+            renderEditorAll();
+          }
+          updateScrubber();
+          const curScene = project.scenes[found];
+          if (curScene) {
+            const localSec = Math.max(0, playback.elapsed - acc);
+            const sceneProg = Math.min(1, localSec / Math.max(0.5, Number(curScene.dur) || 4));
+            if (showSubtitles) renderSubtitleDisplay(curScene, sceneProg);
+            const bgVid = document.getElementById('stage-bg-video');
+            if (bgVid && !bgVid.classList.contains('hidden') && isFinite(bgVid.duration) && bgVid.duration > 0) {
+              try { bgVid.currentTime = localSec % bgVid.duration; } catch (_) {}
+            }
+          }
+        };
+        scrubTrack.addEventListener('pointerdown', (e) => {
+          scrubbing = true;
+          scrubTrack.setPointerCapture(e.pointerId);
+          seekAtClientX(e.clientX);
+          e.preventDefault();
+        });
+        scrubTrack.addEventListener('pointermove', (e) => {
+          if (!scrubbing) return;
+          seekAtClientX(e.clientX);
+        });
+        scrubTrack.addEventListener('pointerup', () => { scrubbing = false; });
+        scrubTrack.addEventListener('pointercancel', () => { scrubbing = false; });
       }
 
       // 3. CapCut Mobile Bottom Dock
