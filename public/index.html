@@ -832,26 +832,33 @@
     /* Floating «Оу» Bottom Dock (.dock-tabs) */
     .oy-dock {
       pointer-events: auto;
-      height: 52px;
+      height: auto;
       border-radius: var(--r-pill);
       padding: 4px;
       display: inline-flex;
       align-items: center;
       gap: 2px;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
+    .oy-dock::-webkit-scrollbar { display: none; }
 
     .dock-tab {
       border: none;
       background: transparent;
       color: var(--text-2);
-      height: 44px;
-      padding: 0 16px;
+      height: 38px;
+      padding: 0 13px;
       border-radius: var(--r-pill);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      flex-shrink: 0;
       transition: all 0.2s var(--ease);
       white-space: nowrap;
     }
@@ -2701,8 +2708,8 @@
       .studio-card-head { flex-direction: column; align-items: stretch !important; }
       .studio-head-actions { width: 100%; }
       .studio-head-actions > button { flex: 1; justify-content: center; }
-      .oy-dock { gap: 2px; padding: 5px 6px; max-width: 96vw; overflow-x: auto; }
-      .dock-tab { padding: 7px 10px; font-size: 11px; white-space: nowrap; }
+      .oy-dock { height: auto; gap: 2px; padding: 4px 5px; max-width: calc(100vw - 16px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+      .dock-tab { height: 34px; padding: 0 10px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
       .tpl-modal-card { padding: 15px 14px !important; }
       .confirm-card, .help-card { padding: 16px 16px !important; }
     }
