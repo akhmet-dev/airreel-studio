@@ -48,10 +48,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML so new deploys always appear immediately
+  // Network-first for HTML so new deploys always appear immediately, with safe offline fallback
   if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
     event.respondWith(
-      fetch(req).catch(() => caches.match(req))
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req).then(
+            (cached) =>
+              cached ||
+              caches.match('/index.html') ||
+              new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+          )
+        )
     );
   }
 });

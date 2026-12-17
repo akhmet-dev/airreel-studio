@@ -1,0 +1,12 @@
+{
+  "name": "airreel-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AirReel Studio — Қазақша ИИ режиссер, Deep Search сценарий және CapCut-стиліндегі бейне редакторы",
+  "scripts": {
+    "check": "node --check functions/index.js && node --check functions/lib/helpers.js && node --check public/sw.js",
+    "test:backend": "node --test functions/test/*.test.js",
+    "test:frontend": "node --test tests/*.test.js",
+    "test": "node --test functions/test/*.test.js tests/*.test.js"
+  }
+}

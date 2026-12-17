@@ -53,7 +53,6 @@
       --attention-soft: rgba(255, 77, 0, 0.12);
       --success: #00a665;
       --lime: #d8f762;
-      --lime-glow: rgba(216, 247, 98, 0.36);
 
       --r-card: 24px;
       --r-tile: 16px;
@@ -458,14 +457,6 @@
       backdrop-filter: blur(14px);
       color: rgba(255, 255, 255, 0.92); font-size: 11.5px; line-height: 1.44;
     }
-    .ed-ai-tags {
-      display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;
-    }
-    .ed-ai-tag {
-      padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 600;
-      background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--lime);
-    }
 
     .scene-zoom-backdrop {
       position: fixed; inset: 0; z-index: 70;
@@ -775,12 +766,11 @@
 
     /* Fixed Bottom Composer + Floating «Оу» Pill Dock */
     .bottom-stack {
-      position: fixed;
-      left: 0;
-      right: 0;
+      position: sticky;
       bottom: 0;
+      margin-top: auto;
       z-index: 30;
-      padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
+      padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -913,7 +903,6 @@
     }
     .safe-frame-box.show-guide { border-color: rgba(255, 255, 255, 0.28); }
     .safe-frame-box.ratio-169 { width: min(740px, 64vw); height: min(416px, 52vh); }
-    .safe-frame-box.ai-editing { border: 2px solid var(--lime); box-shadow: 0 0 36px rgba(216, 247, 98, 0.28); }
 
     .canvas-title-overlay {
       position: absolute; top: 15%; left: 50%; transform: translateX(-50%); z-index: 6;
@@ -944,7 +933,7 @@
       transition: all 0.22s var(--ease);
     }
     .tool-circle:hover { background: rgba(255, 255, 255, 0.18); transform: scale(1.07); }
-    .tool-circle.active { border-color: var(--lime); color: var(--lime); background: rgba(24, 34, 18, 0.72); box-shadow: 0 0 18px rgba(216, 247, 98, 0.25); }
+    .tool-circle.active { border-color: var(--lime); color: var(--lime); background: rgba(24, 34, 18, 0.72); }
 
     .top-center-bar { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; align-items: center; gap: 10px; }
     .title-pill { height: 38px; border-radius: 999px; padding: 0 14px 0 18px; display: inline-flex; align-items: center; gap: 8px; }
@@ -969,7 +958,7 @@
       border: 2px solid transparent; transition: transform 0.22s var(--ease), border-color 0.2s ease;
     }
     .wing-photo-card:hover { transform: scale(1.04); border-color: rgba(255, 255, 255, 0.55); }
-    .wing-photo-card.selected { border-color: var(--lime); box-shadow: 0 0 16px var(--lime-glow); }
+    .wing-photo-card.selected { border-color: var(--lime); }
     .wing-photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .wing-photo-tag {
       position: absolute; left: 5px; bottom: 5px; padding: 2px 6px; border-radius: 999px;
@@ -981,7 +970,7 @@
     .prompt-head { display: flex; align-items: center; justify-content: space-between; }
     .lime-wand-btn {
       width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--lime); color: #0b0e08;
-      display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 22px var(--lime-glow);
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .prompt-prose {
       width: 100%; min-height: 82px; max-height: 118px;
@@ -1016,7 +1005,7 @@
       position: relative; flex: 1 0 155px; height: 46px; border-radius: 999px; overflow: hidden;
       cursor: pointer; border: 2px solid rgba(255, 255, 255, 0.14); background: #101410;
     }
-    .clip-pill.active { border-color: var(--lime); box-shadow: 0 0 20px rgba(216, 247, 98, 0.28); }
+    .clip-pill.active { border-color: var(--lime); }
     .clip-pill img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .clip-handle {
       position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%;
@@ -1092,20 +1081,11 @@
       position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 15;
       max-width: 78vw; text-align: center; font-weight: 800; letter-spacing: -0.025em;
       pointer-events: auto; cursor: grab; touch-action: none; line-height: 1.18;
-      text-shadow: 0 4px 24px rgba(0,0,0,0.6); border: 1.5px dashed transparent;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.6); border: 1px solid transparent;
       transition: border-color 0.2s ease, opacity 0.2s ease;
     }
-    .canvas-text-layer:hover { border-color: rgba(216, 247, 98, 0.55); border-radius: 14px; }
-    .canvas-text-layer.dragging { cursor: grabbing; border-color: var(--lime); }
-    .cursor-click-ring {
-      position: fixed; width: 28px; height: 28px; border-radius: 50%;
-      border: 2px solid var(--lime); pointer-events: none; z-index: 60;
-      transform: translate(-50%, -50%) scale(0.4); opacity: 1;
-      animation: clickRipple 0.5s ease-out forwards;
-    }
-    @keyframes clickRipple {
-      to { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
-    }
+    .canvas-text-layer:hover { border-color: rgba(255, 255, 255, 0.28); border-radius: 14px; }
+    .canvas-text-layer.dragging { cursor: grabbing; border-color: rgba(255, 255, 255, 0.55); }
     .canvas-text-layer.style-white { color: #ffffff; }
     .canvas-text-layer.style-lime { color: #d8f762; }
     .canvas-text-layer.style-box { color: #ffffff; background: rgba(10,12,10,0.82); padding: 8px 16px; border-radius: 14px; }
@@ -1121,7 +1101,7 @@
     .main-top { max-width: 1320px !important; padding: 16px 28px !important; }
     .desktop-grid {
       position: relative; z-index: 5; width: 100%; max-width: 1320px;
-      margin: 0 auto; padding: 6px 28px 104px; flex: 1;
+      margin: 0 auto; padding: 6px 28px 24px; flex: 1;
       display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 24px; align-items: start;
     }
     .left-chat-col {
@@ -1162,9 +1142,9 @@
     .tool-circle:hover .tool-tip { opacity: 1; transform: translateX(0); }
 
     @media (max-width: 1040px) {
-      .desktop-grid { grid-template-columns: 1fr; padding: 8px 16px 110px; gap: 16px; }
+      .desktop-grid { grid-template-columns: 1fr; padding: 8px 16px 24px; gap: 16px; }
       .left-chat-col { position: static; max-height: none; }
-      .right-board-col .scene-list { grid-template-columns: 1fr; }
+      .right-board-col .scene-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
 
@@ -1193,18 +1173,6 @@
       position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; border-radius: 50%;
       background: rgba(10,12,10,0.78); color: var(--lime); display: flex; align-items: center; justify-content: center;
       font-size: 9px; pointer-events: none;
-    }
-
-    /* 6-Cursor Designer Swarm */
-    .swarm-layer { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
-    .swarm-cursor {
-      position: absolute; top: 0; left: 0; opacity: 0; transform: translate3d(-100px, -100px, 0) scale(0.8);
-      transition: transform 0.9s var(--ease), opacity 0.35s ease; display: flex; align-items: flex-start; gap: 4px;
-    }
-    .swarm-cursor.visible { opacity: 1; }
-    .cursor-tag {
-      margin-top: 14px; margin-left: -2px; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700;
-      background: rgba(12, 16, 12, 0.9); border: 1px solid var(--lime); color: var(--lime); white-space: nowrap;
     }
 
     /* Saved Projects Modal */
@@ -1509,49 +1477,25 @@
   
     /* Balanced 2-Column Stretch (eliminates empty bottom-left gap) */
     .desktop-grid {
-      align-items: stretch !important;
+      align-items: start !important;
     }
     .left-chat-col {
       position: sticky;
       top: 18px;
-      min-height: 600px;
+      min-height: 0;
       height: auto;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
     }
     .left-chat-log {
       flex: 1 1 auto !important;
-      min-height: 110px;
+      min-height: 0;
       max-height: 290px !important;
     }
-    .quick-mods-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
+    .left-chat-log:empty {
+      display: none;
     }
-    .quick-mod-pill {
-      border: 1px solid rgba(255, 255, 255, 0.58);
-      background: rgba(255, 255, 255, 0.36);
-      color: var(--text-1);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      transition: transform 0.16s var(--ease), background 0.16s ease;
-    }
-    [data-theme="dark"] .quick-mod-pill {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.15);
-    }
-    .quick-mod-pill:hover {
-      background: var(--ink);
-      color: var(--on-ink);
-      transform: translateY(-1px);
-    }
-
     /* Interactive Proportional Rhythm & Live Preview Bar (replaces redundant static photo strip) */
     .rhythm-deck {
       padding: 14px 16px;
@@ -1705,15 +1649,22 @@
       .sky-btn { padding: 5px 10px !important; font-size: 11.5px !important; }
       .desktop-grid {
         grid-template-columns: 1fr !important;
-        padding: 8px 12px calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+        padding: 8px 12px 24px !important;
         gap: 14px !important;
       }
       .left-chat-col {
         position: static !important;
         min-height: auto !important;
         max-height: none !important;
-        padding: 16px !important;
+        padding: 14px !important;
         border-radius: 24px !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+      }
+      .channel-bar, .channel-bar-info, .channel-meta, .left-chat-col .oy-composer {
+        min-width: 0 !important;
+        max-width: 100% !important;
       }
       .left-chat-log {
         min-height: 0 !important;
@@ -1724,8 +1675,6 @@
       .welcome-sub { font-size: 13.5px !important; margin: 6px 0 0 !important; }
       .starter-chips { justify-content: flex-start !important; margin-top: 10px !important; gap: 6px !important; }
       .starter-chip { padding: 6px 11px !important; font-size: 12px !important; }
-      .quick-mods-row { gap: 5px !important; }
-      .quick-mod-pill { padding: 4px 9px !important; font-size: 11px !important; }
 
       .msg-studio {
         padding: 16px !important;
@@ -1767,16 +1716,16 @@
         padding: 0 10px !important;
       }
       .oy-dock {
-        max-width: calc(100vw - 20px) !important;
-        padding: 4px !important;
+        max-width: calc(100vw - 16px) !important;
+        padding: 3px !important;
         gap: 2px !important;
         justify-content: space-between;
       }
       .dock-tab {
-        padding: 0 9px !important;
-        height: 38px !important;
-        font-size: 11px !important;
-        gap: 4px !important;
+        padding: 0 7px !important;
+        height: 36px !important;
+        font-size: 10.5px !important;
+        gap: 3px !important;
         white-space: nowrap;
       }
       .dock-tab svg { width: 14px !important; height: 14px !important; flex-shrink: 0; }
@@ -1940,8 +1889,8 @@
       transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
     .auth-tab.active {
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--ink);
+      background: var(--ink);
+      color: var(--on-ink);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
     .auth-label {
@@ -2023,6 +1972,12 @@
       transition: transform 0.15s ease, background 0.15s ease;
     }
     .auth-google-btn:hover { background: #ffffff; transform: translateY(-1px); }
+    [data-theme="dark"] .auth-google-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f5f5f7;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    [data-theme="dark"] .auth-google-btn:hover { background: rgba(255, 255, 255, 0.18); }
     .auth-user-card {
       display: flex;
       align-items: center;
@@ -2078,7 +2033,7 @@
     .tpl-filter-btn:hover { color: var(--text-1); background: var(--glass); }
     .tpl-filter-btn.active {
       background: var(--ink);
-      color: #fff;
+      color: var(--on-ink);
       border-color: transparent;
     }
     .tpl-grid {
@@ -2423,18 +2378,10 @@
       height: 8px;
       border-radius: 50%;
       background: #d8f762;
-      box-shadow: 0 0 10px #d8f762;
       flex-shrink: 0;
-      animation: arPulseDot 1.2s ease-in-out infinite;
     }
     .ai-agent-card.is-done .ai-agent-dot {
       background: #4ade80;
-      box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
-      animation: none;
-    }
-    @keyframes arPulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(0.72); opacity: 0.45; }
     }
     .ai-agent-counter {
       display: inline-flex;
@@ -2614,25 +2561,6 @@
       padding-top: 6px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .ai-audit-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 36px;
-      padding: 0 13px;
-      border-radius: 999px;
-      border: 1px solid rgba(216, 247, 98, 0.5);
-      background: linear-gradient(135deg, #111827 0%, #1e293b 100%);
-      color: #d8f762;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.16s var(--ease), box-shadow 0.16s ease;
-    }
-    .ai-audit-cta:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
-    }
 
     /* Practice #8: Workflow Stepper, Live Validation, Confirm & Help Modals */
     .ux-stepper {
@@ -2660,7 +2588,7 @@
       transition: background 0.16s ease, color 0.16s ease;
     }
     .ux-step-btn:hover { background: var(--fill-3); color: var(--text-1); }
-    .ux-step-btn.active { background: var(--ink); color: #fff; }
+    .ux-step-btn.active { background: var(--ink); color: var(--on-ink); }
     .ux-step-sep { opacity: 0.4; font-size: 10px; }
     @media (max-width: 860px) { .ux-stepper { display: none; } }
 
@@ -2678,6 +2606,21 @@
       box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14) !important;
     }
     .confirm-card { max-width: 400px; width: min(92vw, 400px); padding: 20px 22px !important; }
+    #confirm-modal.editor-dark .confirm-card {
+      background: #161a24 !important;
+      color: #f3f4f6 !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6) !important;
+    }
+    #confirm-modal.editor-dark .oy-btn-soft {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #f3f4f6 !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+    }
+    #confirm-modal.editor-dark .oy-btn-ink {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+    }
     .help-card { max-width: 500px; width: min(92vw, 500px); padding: 20px 22px !important; max-height: 86dvh; overflow-y: auto; }
     .render-cancel-btn {
       margin-top: 14px;
@@ -2696,9 +2639,10 @@
 
     /* Responsive Optimization: Phone (<640px), Tablet/Split (641-1040px), Desktop (>1040px) */
     @media (max-width: 1040px) {
-      .desktop-grid { grid-template-columns: 1fr !important; gap: 14px; }
-      .left-chat-col { max-height: none; }
+      .desktop-grid { grid-template-columns: 1fr !important; gap: 14px; padding: 8px 16px 28px; }
+      .left-chat-col { position: static; min-height: 0; max-height: none; justify-content: flex-start; }
       .left-chat-log { max-height: 280px !important; }
+      .right-board-col .scene-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .modal-card { width: min(94vw, 680px); max-height: 88dvh; overflow-y: auto; }
     }
     @media (max-width: 640px) {
@@ -2802,7 +2746,6 @@
       background: #ef4444 !important;
       color: #fff !important;
       border-color: #ef4444 !important;
-      animation: arPulseDot 1s ease-in-out infinite;
     }
     .ed-ai-bar .mic-btn {
       border-color: rgba(255, 255, 255, 0.16);
@@ -2927,6 +2870,20 @@
       flex-shrink: 0;
     }
     .nle-pane-tabs::-webkit-scrollbar { display: none; }
+    #nle-right-pane .nle-pane-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 8px;
+      overflow: visible;
+    }
+    #nle-right-pane .nle-tab-btn {
+      justify-content: center;
+      height: 28px;
+      padding: 0 6px;
+      font-size: 11px;
+      min-width: 0;
+    }
     .nle-tab-btn {
       height: 30px;
       padding: 0 10px;
@@ -3111,12 +3068,23 @@
     .nle-tl-tracks {
       flex: 1 1 auto;
       min-height: 0;
-      padding: 6px 12px 8px;
+      padding: 6px 2px 8px;
+      display: flex;
+      flex-direction: column;
+      overflow-x: auto;
+      overflow-y: hidden;
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      scrollbar-width: none;
+    }
+    .nle-tl-tracks::-webkit-scrollbar { display: none; }
+    .nle-tl-canvas {
       display: flex;
       flex-direction: column;
       gap: 5px;
-      overflow-x: auto;
-      overflow-y: hidden;
+      min-width: 100%;
+      padding: 0 10px;
       position: relative;
     }
     /* CapCut-style Millisecond Scrubber & Continuous Playhead */
@@ -3157,7 +3125,8 @@
       box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
       pointer-events: none;
     }
-    .nle-tl-tracks .ruler-row { font-size: 9.5px; opacity: 0.68; pointer-events: none; }
+    .nle-tl-tracks .ruler-row { font-size: 9.5px; opacity: 0.78; cursor: pointer; user-select: none; touch-action: none; padding: 2px 0; margin-top: 2px; position: relative; z-index: 11; }
+    .nle-tl-tracks .ruler-row:hover { opacity: 1; }
     .nle-track-row {
       display: flex;
       align-items: center;
@@ -3229,18 +3198,22 @@
       border-radius: 8px;
       flex: 1 0 72px;
       border-width: 1.5px;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .nle-tl-tracks .clip-handle {
       top: 0;
       bottom: 0;
       transform: none;
-      width: 11px;
+      width: 14px;
       height: 100%;
       border-radius: 0;
       background: rgba(216, 247, 98, 0.92);
       color: #0b0e08;
       font-size: 9px;
       font-weight: 800;
+      cursor: ew-resize;
+      touch-action: none;
     }
     .nle-tl-tracks .clip-handle:hover { transform: none; filter: brightness(1.06); }
     .nle-tl-tracks .clip-handle.left { left: 0; border-radius: 6px 0 0 6px; }
@@ -3338,16 +3311,37 @@
       .nle-left-pane.mob-sheet-open, .nle-right-pane.mob-sheet-open {
         display: flex !important;
       }
-      .nle-sheet-close { display: inline-flex !important; }
+      #nle-right-pane .nle-pane-tabs { display: flex; overflow-x: auto; padding: 8px 10px; }
+      #nle-right-pane .nle-tab-btn { justify-content: flex-start; height: 30px; padding: 0 10px; font-size: 11.5px; }
+      .nle-sheet-close {
+        display: inline-flex !important;
+        position: sticky;
+        right: 0;
+        background: #11141c !important;
+        box-shadow: -10px 0 12px #11141c;
+        z-index: 5;
+        flex-shrink: 0;
+      }
       .nle-timeline { height: 116px; }
       .nle-tl-bar { height: 32px; padding: 0 10px; }
       .nle-tl-tools { gap: 6px; }
       .nle-tl-zoom { display: none; }
       .nle-track-audio-wrap { display: none; }
-      .nle-tl-tracks { padding: 5px 10px 6px; gap: 4px; }
+      .nle-tl-tracks { padding: 5px 2px 6px; }
       .nle-tl-tracks .scrubber-handle::after { height: 68px; }
       .nle-tl-tracks .clip-pill { height: 34px !important; flex: 1 0 64px; }
-      .nle-mobile-dock { display: flex; }
+      .nle-mobile-dock {
+        display: flex;
+        padding: 4px 4px calc(env(safe-area-inset-bottom, 0px));
+        gap: 2px;
+        justify-content: space-between;
+      }
+      .nle-mob-tool {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 0 2px;
+        font-size: 9px;
+      }
     }
   </style>
 </head>
@@ -3421,12 +3415,6 @@
         <div id="left-chat-log" class="left-chat-log"></div>
 
         <div>
-          <div class="quick-mods-row" aria-label="Жылдам ИИ-командалар">
-            <button type="button" class="quick-mod-pill" data-quick-cmd="Бүкіл жобаны тексер, әр сахнада не дұрыс емес талдап түзет">🧠 ИИ Аудит</button>
-            <button type="button" class="quick-mod-pill" data-quick-cmd="Барлық сахнаға CapCut зум және поп анимация қос">✨ Pro анимация</button>
-            <button type="button" class="quick-mod-pill" data-quick-cmd="CapCut караоке субтитр қос">💬 Karaoke</button>
-            <button type="button" class="quick-mod-pill" data-quick-cmd="Тағы бір сахна қос">+ Сахна</button>
-          </div>
           <form id="main-composer" class="oy-composer">
           <button id="btn-main-mic" type="button" class="mic-btn" title="Дауыспен жазу (Қазақша / Орысша)" aria-label="Дауыспен жазу">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
@@ -3557,11 +3545,12 @@
             <form id="wing-search-form" class="wing-tools">
               <input id="wing-search-input" type="text" class="wing-search" placeholder="Pixabay (car, city, space)..." />
               <button type="submit" class="wing-upload-btn" title="Pixabay-дан іздеу">Іздеу</button>
-              <label class="wing-upload-btn" title="Өз фотоңды жүктеу" style="cursor:pointer;background:rgba(255,255,255,0.16);color:#fff;">
+              <label class="wing-upload-btn" title="Өз фото/видеоңды жүктеу" style="cursor:pointer;background:rgba(255,255,255,0.16);color:#fff;">
                 <span>+</span>
-                <input id="local-photo-upload" type="file" accept="image/*" style="display:none;" />
+                <input id="local-photo-upload" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" style="display:none;" />
               </label>
             </form>
+            <div id="wing-target-scene" class="mono" style="font-size:10.5px;color:#d8f762;font-weight:700;">Сахна 01 · Басы (Хук)</div>
             <div id="wing-grid" class="wing-grid"></div>
             <div class="wing-attrib">
               <span id="wing-status">6 дайын кадр</span>
@@ -3572,7 +3561,7 @@
       </aside>
 
       <!-- Center Pane: Clean Non-Overlapping Video Viewport -->
-      <main class="nle-center-pane">
+      <section class="nle-center-pane" aria-label="Видео превью">
         <div class="nle-stage-wrap">
           <div id="nle-stage-frame" class="nle-stage-frame">
             <div class="stage-bg-layer">
@@ -3607,7 +3596,7 @@
             <button id="pill-duration" type="button" class="nle-icon-btn mono hide-mob-nle" style="height:24px;font-size:10.5px;">35s</button>
           </div>
         </div>
-      </main>
+      </section>
 
       <!-- Right Pane: CapCut-Style Properties Inspector -->
       <aside id="nle-right-pane" class="nle-pane nle-right-pane">
@@ -3629,6 +3618,16 @@
 
           <div id="panel-mode-script">
             <textarea id="prompt-prose" class="prompt-prose" placeholder="Диктор оқитын сценарий мәтіні..."></textarea>
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span class="text-ctrl-label" style="margin:0;">САХНА ҰЗАҚТЫҒЫ: <strong id="script-dur-val">4с</strong></span>
+                <div style="display:flex;gap:4px;">
+                  <button id="btn-script-dur-minus" type="button" class="text-opt-btn" style="padding:3px 9px;">−0.5с</button>
+                  <button id="btn-script-dur-plus" type="button" class="text-opt-btn" style="padding:3px 9px;">+0.5с</button>
+                </div>
+              </div>
+              <input id="script-dur-range" type="range" min="1" max="30" step="0.5" value="4" style="width:100%;accent-color:var(--lime);" />
+            </div>
           </div>
 
           <div id="panel-mode-text" class="text-layer-panel hidden">
@@ -3675,7 +3674,7 @@
               <span class="text-ctrl-label">СУБТИТР СТИЛІ (CAPCUT / HORMOZI)</span>
               <div class="text-pill-row">
                 <button type="button" class="text-opt-btn active" data-sub-style="classic">Классика</button>
-                <button type="button" class="text-opt-btn" data-sub-style="karaoke">Karaoke ⚡</button>
+                <button type="button" class="text-opt-btn" data-sub-style="karaoke">Karaoke</button>
                 <button type="button" class="text-opt-btn" data-sub-style="hormozi">Hormozi</button>
                 <button type="button" class="text-opt-btn" data-sub-style="neon">Неон</button>
               </div>
@@ -3722,7 +3721,7 @@
                 <span class="text-ctrl-label">КИНО ДӘНІ (GRAIN): <strong id="grain-val">0%</strong></span>
                 <input id="grain-range" type="range" min="0" max="60" value="0" style="width:100%;accent-color:var(--lime);" />
               </div>
-              <button id="btn-letterbox-toggle" type="button" class="text-opt-btn" style="padding:7px 10px;white-space:nowrap;">🎬 2.35:1</button>
+              <button id="btn-letterbox-toggle" type="button" class="text-opt-btn" style="padding:7px 10px;white-space:nowrap;">2.35:1</button>
             </div>
           </div>
 
@@ -3739,7 +3738,7 @@
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <div>
                 <span class="text-ctrl-label">ҰЗАҚТЫҚ: <strong id="scene-dur-val">4с</strong></span>
-                <input id="scene-dur-range" type="range" min="2" max="20" value="4" style="width:100%;accent-color:var(--lime);" />
+                <input id="scene-dur-range" type="range" min="1" max="30" step="0.5" value="4" style="width:100%;accent-color:var(--lime);" />
               </div>
               <div>
                 <span class="text-ctrl-label">ДЫБЫС: <strong id="audio-vol-val">75%</strong></span>
@@ -3776,10 +3775,10 @@
             <div>
               <span class="text-ctrl-label">КӘСІБИ ПРЕСЕТТЕР (1 БАСУ)</span>
               <div class="text-pill-row">
-                <button type="button" class="text-opt-btn" data-anim-preset="cinema">🎬 Кино</button>
-                <button type="button" class="text-opt-btn" data-anim-preset="capcut">⚡ CapCut</button>
-                <button type="button" class="text-opt-btn" data-anim-preset="glitch">👾 Глитч</button>
-                <button type="button" class="text-opt-btn" data-anim-preset="vlog">☀️ Влог</button>
+                <button type="button" class="text-opt-btn" data-anim-preset="cinema">Кино</button>
+                <button type="button" class="text-opt-btn" data-anim-preset="capcut">CapCut</button>
+                <button type="button" class="text-opt-btn" data-anim-preset="glitch">Глитч</button>
+                <button type="button" class="text-opt-btn" data-anim-preset="vlog">Влог</button>
               </div>
             </div>
             <div>
@@ -3790,7 +3789,7 @@
                 <button type="button" class="text-opt-btn" data-anim-tr="zoom">Zoom</button>
                 <button type="button" class="text-opt-btn" data-anim-tr="slide-left">Сырғу ◀</button>
                 <button type="button" class="text-opt-btn" data-anim-tr="slide-up">Жоғары ▲</button>
-                <button type="button" class="text-opt-btn" data-anim-tr="flash">Жарқыл ⚡</button>
+                <button type="button" class="text-opt-btn" data-anim-tr="flash">Жарқыл</button>
                 <button type="button" class="text-opt-btn" data-anim-tr="blur">Блюр</button>
               </div>
             </div>
@@ -3802,7 +3801,7 @@
                 <button type="button" class="text-opt-btn" data-anim-mot="ken-out">Зум −</button>
                 <button type="button" class="text-opt-btn" data-anim-mot="pan-left">Панорама ◀</button>
                 <button type="button" class="text-opt-btn" data-anim-mot="pan-right">Панорама ▶</button>
-                <button type="button" class="text-opt-btn" data-anim-mot="shake">Діріл ⚡</button>
+                <button type="button" class="text-opt-btn" data-anim-mot="shake">Діріл</button>
               </div>
             </div>
             <div>
@@ -3861,27 +3860,29 @@
       </div>
 
       <div class="nle-tl-tracks">
-        <div id="scrubber-track" class="scrubber-track">
-          <div class="scrubber-line"><div id="scrubber-handle" class="scrubber-handle"></div></div>
-        </div>
-        <div id="ruler-row" class="ruler-row mono"></div>
-        <div class="nle-track-row hide-mob-nle">
-          <span class="nle-track-lbl" title="Экран тексті жолағы">T</span>
-          <div id="tl-text-track" class="nle-text-track"></div>
-        </div>
-        <div class="nle-track-row">
-          <span class="nle-track-lbl" title="Видео клиптер">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/></svg>
-          </span>
-          <div id="clips-row" class="clips-row"></div>
-        </div>
-        <div class="nle-track-row nle-track-audio-wrap">
-          <span class="nle-track-lbl" title="Аудио жолағы">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          </span>
-          <div id="tl-audio-track" class="nle-audio-track">
-            <span id="tl-audio-label">Кино · 75% · Fade In/Out</span>
-            <span class="mono" style="font-size:10px;opacity:0.8;">Аудионы баптау ›</span>
+        <div id="nle-tl-canvas" class="nle-tl-canvas">
+          <div id="scrubber-track" class="scrubber-track">
+            <div class="scrubber-line"><div id="scrubber-handle" class="scrubber-handle"></div></div>
+          </div>
+          <div id="ruler-row" class="ruler-row mono"></div>
+          <div class="nle-track-row hide-mob-nle">
+            <span class="nle-track-lbl" title="Экран тексті жолағы">T</span>
+            <div id="tl-text-track" class="nle-text-track"></div>
+          </div>
+          <div class="nle-track-row">
+            <span class="nle-track-lbl" title="Видео клиптер">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/></svg>
+            </span>
+            <div id="clips-row" class="clips-row"></div>
+          </div>
+          <div class="nle-track-row nle-track-audio-wrap">
+            <span class="nle-track-lbl" title="Аудио жолағы">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </span>
+            <div id="tl-audio-track" class="nle-audio-track">
+              <span id="tl-audio-label">Кино · 75% · Fade In/Out</span>
+              <span class="mono" style="font-size:10px;opacity:0.8;">Аудионы баптау ›</span>
+            </div>
           </div>
         </div>
       </div>
@@ -3922,8 +3923,6 @@
         <span>Чат</span>
       </button>
     </nav>
-
-    <div id="swarm-layer" class="swarm-layer" aria-hidden="true"></div>
   </div>
 
   <!-- Saved Projects Modal -->
@@ -3931,7 +3930,10 @@
     <div class="modal-card oy-glass-heavy">
       <div class="modal-head">
         <strong style="font-size:15px;">Сақталған жобалар</strong>
-        <button id="saved-close" type="button" class="oy-btn oy-btn-soft" style="height:30px;padding:0 12px;font-size:12px;">Жабу</button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="btn-new-blank-proj" type="button" class="oy-btn oy-btn-ink" style="height:30px;padding:0 12px;font-size:12px;">+ Жаңа жоба</button>
+          <button id="saved-close" type="button" class="oy-btn oy-btn-soft" style="height:30px;padding:0 12px;font-size:12px;">Жабу</button>
+        </div>
       </div>
       <div id="saved-body" class="modal-body"></div>
     </div>
@@ -3942,7 +3944,11 @@
       <div class="mono" style="font-size:11px;color:var(--lime);font-weight:700;">ВИДЕО ҚҰРАСТЫРЫЛУДА</div>
       <div id="render-status" style="margin-top:8px;font-size:14px;font-weight:600;color:#fff;">Кадрлар рендерленіп жатыр...</div>
       <div class="render-bar"><div id="render-bar-fill" class="render-bar-fill"></div></div>
-      <button id="btn-render-cancel" type="button" class="render-cancel-btn">Болдырмау (Отмена)</button>
+      <div id="render-meta" class="mono" style="margin-top:8px;font-size:11.5px;color:rgba(255,255,255,0.78);display:flex;justify-content:space-between;align-items:center;">
+        <span id="render-pct">0%</span>
+        <span id="render-eta">Есептелуде...</span>
+      </div>
+      <button id="btn-render-cancel" type="button" class="render-cancel-btn">Болдырмау</button>
     </div>
   </div>
 
@@ -4018,7 +4024,7 @@
         <div>
           <label style="font-size:11.5px;font-weight:600;color:var(--text-2);display:block;margin-bottom:5px;">Канал атауы, @handle немесе YouTube сілтеме <span class="req-star">*</span></label>
           <div class="ch-input-row">
-            <input id="ch-handle-input" type="text" placeholder="Мысалы: @avengerus6 немесе youtube.com/@..." style="flex:1;min-width:0;padding:9px 12px;border-radius:12px;border:1px solid var(--stroke-1);background:var(--fill-3);font-size:13px;outline:none;" />
+            <input id="ch-handle-input" type="text" placeholder="Мысалы: @mychannel немесе youtube.com/@..." style="flex:1;min-width:0;padding:9px 12px;border-radius:12px;border:1px solid var(--stroke-1);background:var(--fill-3);font-size:13px;outline:none;" />
             <button id="btn-auto-analyze-ch" type="button" class="oy-btn oy-btn-soft" style="height:37px;padding:0 12px;font-size:12px;white-space:nowrap;">Авто-талдау</button>
           </div>
           <div id="ch-handle-err" class="field-hint-err">Канал атауын немесе @handle енгізіңіз (кемінде 2 таңба). Мысалы: @my_channel</div>
@@ -4027,7 +4033,7 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
             <label style="font-size:11.5px;font-weight:600;color:var(--text-2);display:block;margin-bottom:5px;">Платформа</label>
-            <select id="ch-platform-input" style="width:100%;padding:9px 10px;border-radius:12px;border:1px solid var(--stroke-1);background:var(--fill-3);font-size:13px;outline:none;">
+            <select id="ch-platform-input" style="width:100%;height:40px;padding:0 10px;border-radius:12px;border:1px solid var(--stroke-1);background:var(--fill-3);font-size:13px;outline:none;">
               <option value="TikTok">TikTok (9:16)</option>
               <option value="Reels">Instagram Reels (9:16)</option>
               <option value="YouTube Shorts">YouTube Shorts (9:16)</option>
@@ -4036,7 +4042,7 @@
           </div>
           <div>
             <label style="font-size:11.5px;font-weight:600;color:var(--text-2);display:block;margin-bottom:5px;">Негізгі бағыт</label>
-            <select id="ch-niche-input" style="width:100%;padding:9px 10px;border-radius:12px;border:1px solid var(--stroke-1);background:var(--fill-3);font-size:13px;outline:none;">
+            <select id="ch-niche-input" style="width:100%;height:40px;padding:0 10px;border-radius:12px;border:1px solid var(--stroke-1);background:var(--fill-3);font-size:13px;outline:none;">
               <option value="Ғылым және научпоп">Ғылым және научпоп (Фактілер)</option>
               <option value="IT және бағдарламалау">IT және бағдарламалау</option>
               <option value="Автокөлік және эдит">Автокөлік және эдиттер</option>
@@ -4160,7 +4166,7 @@
       </div>
       <div class="modal-body">
         <div style="font-size:12.5px;color:var(--text-2);line-height:1.45;">
-          AirReel сервер проксиі (<code>/api/ai</code> · <code>gpt-6-luna</code>) арқылы автоматты жұмыс істейді. Өз жеке OpenAI кілтіңді қолданғың келсе ғана төменге енгіз (тек осы браузерде сақталады).
+          AirReel сервер проксиі (<code>/api/ai</code> · <code>gpt-4o-mini</code>) арқылы автоматты жұмыс істейді. Өз жеке OpenAI кілтіңді қолданғың келсе ғана төменге енгіз (тек осы браузерде сақталады).
         </div>
         <div>
           <label style="font-size:11.5px;font-weight:600;color:var(--text-2);display:block;margin-bottom:5px;">OpenAI API Key (қосымша, sk-...)</label>
@@ -4168,7 +4174,7 @@
         </div>
         <div>
           <label style="font-size:11.5px;font-weight:600;color:var(--text-2);display:block;margin-bottom:5px;">Модель атауы</label>
-          <input id="openai-model-input" type="text" value="gpt-6-luna" placeholder="Мысалы: gpt-6-luna, gpt-4o-mini" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--stroke-1);background:var(--fill-3);font-size:13px;outline:none;" />
+          <input id="openai-model-input" type="text" value="gpt-4o-mini" placeholder="Мысалы: gpt-4o-mini, gpt-4o" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--stroke-1);background:var(--fill-3);font-size:13px;outline:none;" />
         </div>
         <div style="display:flex;gap:8px;margin-top:4px;">
           <button id="btn-reset-api" type="button" class="oy-btn oy-btn-soft" style="flex:1;">Проксиге қайтару</button>
@@ -4200,7 +4206,7 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.5;color:var(--text-2);margin-top:6px;">
         <div><strong style="color:var(--text-1);">1. Идея немесе Шаблон:</strong> Чатқа тақырып жазыңыз (ИИ Deep Search арқылы нақты деректер тауып сценарий жазады) немесе төменгі мәзірден <strong>Шаблондар</strong> таңдаңыз.</div>
-        <div><strong style="color:var(--text-1);">2. ИИ Аудит &amp; Редактор:</strong> <strong>✦ ИИ Аудит</strong> әр сахнадағы ақауды өзі тауып түзетеді; <strong>Редакторда</strong> анимация, Karaoke субтитр және түс баптай аласыз.</div>
+        <div><strong style="color:var(--text-1);">2. Аудит &amp; Редактор:</strong> <strong>Аудит</strong> әр сахнадағы ақауды өзі тауып түзетеді; <strong>Редакторда</strong> анимация, Karaoke субтитр және түс баптай аласыз.</div>
         <div><strong style="color:var(--text-1);">3. Ыстық пернелер (Редакторда):</strong>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;">
             <span><span class="kbd-chip">Ctrl+Z</span> Артқа</span>
@@ -4267,15 +4273,6 @@
       { name: 'Жылы', cls: 'lut-warm' }
     ];
 
-    const SWARM_ROLES = [
-      { name: 'Кадр', color: '#d8f762' },
-      { name: 'Сценарий', color: '#7dd3fc' },
-      { name: 'Тайминг', color: '#d8f762' },
-      { name: 'Субтитр', color: '#f9a8d4' },
-      { name: 'Түс', color: '#fde047' },
-      { name: 'Монтаж', color: '#d8f762' }
-    ];
-
     let project = JSON.parse(JSON.stringify(TEMPLATES[0]));
     project.id = 'proj-default';
     let activeIdx = 0;
@@ -4320,28 +4317,32 @@
 
     function sanitizeProjectForStorage(proj) {
       ensureProjectId(proj);
+      const clampNum = (v, fallback, min, max) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+      };
       return {
-        id: proj.id,
-        title: proj.title || 'Жаңа жоба',
-        format: proj.format || '9:16',
-        audioMood: proj.audioMood || 'Кино',
-        lutIdx: lutIdx || 0,
-        bgBrightness: bgBrightness || 100,
-        bgContrast: bgContrast || 100,
-        bgSaturation: bgSaturation ?? 100,
-        vignette: vignette || 0,
-        filmGrain: filmGrain || 0,
+        id: String(proj.id || '').slice(0, 128),
+        title: String(proj.title || 'Жаңа жоба').slice(0, 200),
+        format: String(proj.format || '9:16').slice(0, 20),
+        audioMood: String(proj.audioMood || 'Кино').slice(0, 60),
+        lutIdx: clampNum(lutIdx, 0, 0, 100),
+        bgBrightness: clampNum(bgBrightness, 100, 0, 500),
+        bgContrast: clampNum(bgContrast, 100, 0, 500),
+        bgSaturation: clampNum(bgSaturation, 100, 0, 300),
+        vignette: clampNum(vignette, 0, 0, 100),
+        filmGrain: clampNum(filmGrain, 0, 0, 100),
         letterbox: Boolean(letterbox),
-        subStyle: subStyle || 'classic',
-        audioVolume: audioVolume ?? 75,
+        subStyle: String(subStyle || 'classic').slice(0, 30),
+        audioVolume: clampNum(audioVolume, 75, 0, 100),
         audioFade: Boolean(audioFade),
         showSubtitles: Boolean(showSubtitles),
         updatedAtMs: Date.now(),
-        scenes: (proj.scenes || []).map((sc) => {
+        scenes: (proj.scenes || []).slice(0, 100).map((sc) => {
           const cleanSc = {
             stage: sc.stage || 'Сахна',
-            dur: Number(sc.dur) || 5,
-            speed: Number(sc.speed) || 1,
+            dur: clampNum(sc.dur, 5, 1, 60),
+            speed: clampNum(sc.speed, 1, 0.25, 4),
             text: sc.text || '',
             overlayText: sc.overlayText || '',
             overlayPos: sc.overlayPos || 'center',
@@ -4420,12 +4421,12 @@
       if (!snap || !Array.isArray(snap.scenes) || !snap.scenes.length) return;
       project = JSON.parse(JSON.stringify(snap));
       ensureProjectId(project);
-      lutIdx = Number(snap.lutIdx) || 0;
-      bgBrightness = Number(snap.bgBrightness) || 100;
-      bgContrast = Number(snap.bgContrast) || 100;
+      lutIdx = snap.lutIdx !== undefined ? Number(snap.lutIdx) : 0;
+      bgBrightness = snap.bgBrightness !== undefined ? Number(snap.bgBrightness) : 100;
+      bgContrast = snap.bgContrast !== undefined ? Number(snap.bgContrast) : 100;
       bgSaturation = snap.bgSaturation !== undefined ? Number(snap.bgSaturation) : 100;
-      vignette = Number(snap.vignette) || 0;
-      filmGrain = Number(snap.filmGrain) || 0;
+      vignette = snap.vignette !== undefined ? Number(snap.vignette) : 0;
+      filmGrain = snap.filmGrain !== undefined ? Number(snap.filmGrain) : 0;
       letterbox = Boolean(snap.letterbox);
       subStyle = snap.subStyle || 'classic';
       audioVolume = snap.audioVolume !== undefined ? Number(snap.audioVolume) : 75;
@@ -4525,6 +4526,8 @@
       if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       const btn = document.getElementById('main-audio-preview');
       if (btn) btn.textContent = '▶ Тыңдау';
+      const edBtn = document.getElementById('btn-ed-audio-test');
+      if (edBtn) { edBtn.textContent = '▶ Тыңдау'; edBtn.classList.remove('active'); }
     }
 
     function toggleMainAudioPreview() {
@@ -4535,6 +4538,8 @@
       previewAudioPlaying = true;
       const btn = document.getElementById('main-audio-preview');
       if (btn) btn.textContent = '■ Тоқтату';
+      const edBtn = document.getElementById('btn-ed-audio-test');
+      if (edBtn) { edBtn.textContent = '■ Тоқтату'; edBtn.classList.add('active'); }
 
       // Subtle WebAudio beat matching mood
       try {
@@ -4841,9 +4846,9 @@
 
     function getActiveOpenAIModel() {
       try {
-        return (localStorage.getItem(OPENAI_MODEL_STORAGE) || 'gpt-6-luna').trim() || 'gpt-6-luna';
+        return (localStorage.getItem(OPENAI_MODEL_STORAGE) || 'gpt-4o-mini').trim() || 'gpt-4o-mini';
       } catch (e) {
-        return 'gpt-6-luna';
+        return 'gpt-4o-mini';
       }
     }
 
@@ -4932,12 +4937,14 @@
       }
     }
 
-    function extractCleanTopic(raw) {
+    function stripTopicFillers(raw) {
       let s = ' ' + String(raw || '').trim() + ' ';
+      s = s.replace(/(?<![\p{L}\p{N}])\d+\s*(?:секунд(?:тық|тык|қа|ка|та)?|сек\.?|с|s|минут(?:тық|тык)?|мин\.?)(?![\p{L}\p{N}])/giu, ' ');
       const fillers = [
         'так', 'ну', 'кароче', 'короче', 'мында', 'мұнда', 'енді', 'енди', 'осы', 'осыны', 'бұны', 'буны',
         'міне', 'мине', 'именно', 'нақты', 'накты', 'тек', 'только', 'просто', 'пожалуйста', 'өтініш',
         'видеоны', 'видео', 'роликті', 'роликти', 'ролик', 'теманы', 'тақырыпты', 'такырыпты',
+        'reels', 'рилс', 'shorts', 'шортс', 'тикток', 'tiktok', '9:16', '16:9',
         'туралы', 'жайлы', 'жөнінде', 'жонинде', 'про', 'о', 'об',
         'істе', 'исте', 'істеші', 'истеши', 'жаса', 'жасашы', 'қыл', 'кыл', 'қылшы', 'кылшы',
         'құра', 'кура', 'ауыстыр', 'өзгерт', 'озгерт', 'сделай', 'переделай', 'создай'
@@ -4945,7 +4952,11 @@
       for (const w of fillers) {
         s = s.replace(new RegExp(`(?<![\\p{L}\\p{N}])${w}(?![\\p{L}\\p{N}])`, 'giu'), ' ');
       }
-      s = s.replace(/\s+/g, ' ').replace(/^[\s,.:;!?-]+|[\s,.:;!?-]+$/g, '').trim();
+      return s.replace(/\s+/g, ' ').replace(/^[\s,.:;!?-]+|[\s,.:;!?-]+$/g, '').trim();
+    }
+
+    function extractCleanTopic(raw) {
+      let s = stripTopicFillers(raw);
       if (!s) s = String(raw || '').trim();
       const brandMap = [
         ['асус', 'ASUS'], ['asus', 'ASUS'],
@@ -4962,13 +4973,63 @@
       return s;
     }
 
+    function extractTargetTotalDuration(raw) {
+      const low = String(raw || '').toLowerCase();
+      const minM = low.match(/(\d+)\s*(?:минут\p{L}*|мин\.?)(?![\p{L}\p{N}])/iu);
+      if (minM) {
+        return Math.max(8, Math.min(180, Number(minM[1]) * 60));
+      }
+      const secM = low.match(/(\d+)\s*(?:секунд\p{L}*|сек\.?|с(?![\p{L}\p{N}])|s(?![\p{L}\p{N}]))/iu);
+      if (secM) {
+        return Math.max(8, Math.min(180, Number(secM[1])));
+      }
+      return null;
+    }
+
+    function fitScenesToTargetDuration(scenes, targetTotalSec) {
+      if (!Array.isArray(scenes) || !scenes.length || !Number.isFinite(targetTotalSec)) return scenes;
+      const target = Math.max(scenes.length * 2, Math.min(180, Math.round(targetTotalSec)));
+      if (scenes.length === 1) {
+        scenes[0].dur = target;
+        return scenes;
+      }
+      const hookDur = Math.max(2, Math.min(4, Math.round(target * 0.14) || 3));
+      scenes[0].dur = hookDur;
+      const remaining = target - hookDur;
+      const tail = scenes.slice(1);
+      const totalWeight = tail.reduce((acc, s) => acc + Math.max(2, Number(s.dur) || 5), 0);
+      let assigned = 0;
+      for (let i = 0; i < tail.length; i++) {
+        const w = Math.max(2, Number(tail[i].dur) || 5);
+        const d = Math.max(2, Math.floor((remaining * w) / Math.max(1, totalWeight)));
+        tail[i].dur = d;
+        assigned += d;
+      }
+      let diff = remaining - assigned;
+      let bestIdx = 0;
+      for (let i = 1; i < tail.length; i++) {
+        if (tail[i].dur >= tail[bestIdx].dur) bestIdx = i;
+      }
+      if (diff !== 0) {
+        tail[bestIdx].dur = Math.max(2, tail[bestIdx].dur + diff);
+      }
+      return scenes;
+    }
+
     function isNewTopicCommand(cmd) {
       const low = String(cmd || '').toLowerCase().trim();
       if (!low) return false;
+      const hasEditOnlyTarget = /(сахнаны|сахнаға|сахнага|бүкіл сахна|барлық сахна|экран тексті|текстті|тексті|субтитр|фильтр|анимация|форматты|форматқа|форматка|түсін|тусин|дыбысты|музыканы|кадрды|кадрлар|кадр\s+тап|кадр\s+ізде|кадр\s+изде|кадрын|фото\s+тап|фото\s+ізде|сурет\s+тап|сурет\s+ізде)/i.test(low);
       const hasTopicLinker = /(туралы|жайлы|жөнінде|жонинде|тақырып|такырып|бойынша|арналған|арналган|топ-\d|топ\s+\d|инсайт|лайфхак|миф|шолу|видео қылып|ролик қылып|shorts|reels|\bпро\b|\babout\b)/i.test(low);
       const hasMakeVerb = /(істе|исте|жаса|қыл|кыл|құра|кура|жинайық|жинап бер|сделай|переделай|создай|напиши)/i.test(low);
-      if (hasTopicLinker && hasMakeVerb) return true;
+      const hasAboutWord = /(туралы|жайлы|жөнінде|жонинде|(?<![\p{L}\p{N}])про(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])about(?![\p{L}\p{N}]))/iu.test(low);
+      const hasMediaNoun = /(видео|ролик|reels|рилс|shorts|шортс|тикток|tiktok|ютуб|youtube|сюжет|сценарий|контент|шолу|подкаст|влог)/i.test(low);
+      const hasDurationModifier = /\d+\s*(?:секунд\p{L}*|сек\.?|с(?![\p{L}\p{N}])|s(?![\p{L}\p{N}])|минут\p{L}*|мин\.?)/iu.test(low);
+      const subject = stripTopicFillers(cmd);
       if (/^(жаңа видео|жана видео|жаңа ролик|жана ролик|сделай ролик|сделай видео)/i.test(low)) return true;
+      if (hasTopicLinker && hasMakeVerb && !hasEditOnlyTarget) return true;
+      if (hasAboutWord && !hasEditOnlyTarget && subject.length >= 2) return true;
+      if (hasMediaNoun && hasDurationModifier && !hasEditOnlyTarget && subject.length >= 3) return true;
       return false;
     }
 
@@ -4979,7 +5040,9 @@
       const isCar = /авто|машин|көлік|колик|bmw|бмв|мерс|дрифт|мото/.test(low);
       const isCoffeeFood = /кофе|шай|кафе|тағам|тагам|бургер|ас/.test(low);
 
-      const fmt = channelProfile?.format || (/16:9|youtube|ютуб/i.test(topicRaw) ? '16:9' : '9:16');
+      const fmt = /16:9|youtube|ютуб(?!\s*shorts)/i.test(topicRaw)
+        ? '16:9'
+        : (/9:16|reels|рилс|shorts|шортс|тикток|tiktok/i.test(topicRaw) ? '9:16' : (channelProfile?.format || '9:16'));
       const mood = isGamingTech ? 'Динамика' : (isCar ? 'Фонк' : (isCoffeeFood ? 'Лоу-фай' : (channelProfile?.audioMood || 'Кино')));
       const shortTitle = topic.length > 48 ? topic.slice(0, 48).trim() : topic;
       const hookBadge = topic.split(/\s+/).slice(0, 3).join(' ').toUpperCase() || 'БАСТЫ ТАҚЫРЫП';
@@ -5035,6 +5098,9 @@
         ];
       }
 
+      const targetSec = extractTargetTotalDuration(topicRaw);
+      if (targetSec) fitScenesToTargetDuration(scenes, targetSec);
+
       return {
         id: 'proj-' + Date.now(),
         title: shortTitle,
@@ -5071,9 +5137,11 @@
         pixabayResults = hits;
         if (statusEl) statusEl.textContent = hits.length ? `Pixabay: ${hits.length} ${edMediaType === 'video' ? 'видео' : 'фото'}` : 'Нәтиже табылмады';
         renderEditorAll();
+        return { ok: hits.length > 0, count: hits.length };
       } catch (err) {
         if (statusEl) statusEl.textContent = 'Жергілікті кадрлар';
         showToast('Pixabay сұранысы өтпеді');
+        return { ok: false, count: 0 };
       }
     }
 
@@ -5185,7 +5253,7 @@
       activeIdx = targetIdx + 1;
       renderEditorAll();
       saveCurrentProjectToStore(true);
-      showToast(`${targetIdx + 1}-сахна екіге бөлінді ✂`);
+      showToast(`${targetIdx + 1}-сахна екіге бөлінді`);
     }
 
     function duplicateActiveScene(targetIdx = activeIdx) {
@@ -5215,8 +5283,16 @@
       const words = txt.split(/\s+/).filter(Boolean);
       const chunkSize = subStyle === 'hormozi' ? 3 : 5;
       const activeWordIdx = Math.min(words.length - 1, Math.max(0, Math.floor(progress * words.length)));
-      const chunkStart = Math.floor(activeWordIdx / chunkSize) * chunkSize;
-      const chunk = words.slice(chunkStart, chunkStart + chunkSize);
+      let chunkStart = Math.floor(activeWordIdx / chunkSize) * chunkSize;
+      const isTrailingParticle = (w) => /^(да|де|та|те|мен|бен|пен|және|и|в|на|с)[,!?.]*$/i.test(String(w || ''));
+      if (chunkStart > 0 && isTrailingParticle(words[chunkStart]) && (activeWordIdx - (chunkStart - 1)) < chunkSize + 1) {
+        chunkStart = Math.max(0, chunkStart - 1);
+      }
+      let chunkEnd = chunkStart + chunkSize;
+      if (chunkEnd < words.length && isTrailingParticle(words[chunkEnd])) {
+        chunkEnd += 1;
+      }
+      const chunk = words.slice(chunkStart, chunkEnd);
       subEl.innerHTML = chunk.map((w, idx) => {
         const isAct = (chunkStart + idx) === activeWordIdx;
         return `<span class="karaoke-word ${isAct ? 'active' : ''}">${escapeHtml(w)}</span>`;
@@ -5352,20 +5428,43 @@
       layer.style.top = `${sc.overlayY}%`;
       const animCls = sc.textAnim && sc.textAnim !== 'none' ? `anim-txt-${sc.textAnim}` : '';
       layer.className = `canvas-text-layer style-${sc.overlayStyle} ${animCls} ${sc.overlayText.trim() ? '' : 'hidden'}`;
+
+      document.querySelectorAll('#tl-text-track [data-tl-txt]').forEach((chip) => {
+        const idx = Number(chip.dataset.tlTxt);
+        const s = project.scenes[idx];
+        if (!s) return;
+        const label = (s.overlayText && s.overlayText.trim()) ? s.overlayText.trim() : (s.stage || 'Текст');
+        chip.title = label;
+        chip.textContent = `${String(idx + 1).padStart(2, '0')} · ${label.slice(0, 18)}`;
+      });
     }
 
 
     function showToast(msg) {
       const c = document.getElementById('toast-container');
-      c.innerHTML = `<div class="toast">${msg}</div>`;
+      c.innerHTML = `<div class="toast">${escapeHtml(msg)}</div>`;
       clearTimeout(window._t);
       window._t = setTimeout(() => { c.innerHTML = ''; }, 2200);
     }
 
     function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-    function totalDur() { return Math.max(1, project.scenes.reduce((a, s) => a + (s.dur || 5), 0)); }
+    function fmtSec(sec) {
+      const n = Number(sec);
+      if (!Number.isFinite(n)) return '0';
+      const rounded = Math.round(n * 2) / 2;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+    }
+    function totalDur() {
+      const sum = (project.scenes || []).reduce((a, s) => {
+        const d = Number(s?.dur);
+        return a + (Number.isFinite(d) && d > 0 ? d : 5);
+      }, 0);
+      return Math.max(1, Math.round(sum * 10) / 10);
+    }
     function fmtSrt(sec) {
-      const ms = Math.max(0, Math.round(sec * 1000));
+      const n = Number(sec);
+      const safe = Number.isFinite(n) ? Math.max(0, n) : 0;
+      const ms = Math.round(safe * 1000);
       return `${String(Math.floor(ms / 3600000)).padStart(2, '0')}:${String(Math.floor((ms % 3600000) / 60000)).padStart(2, '0')}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`;
     }
 
@@ -5415,9 +5514,6 @@
             </div>
           </div>
           <div class="studio-head-actions">
-            <button type="button" class="ai-audit-cta" id="card-ai-audit" title="ИИ әр сахнаны тексеріп, кемшіліктерді автоматты түзетеді">
-              <span>✦ ИИ Аудит</span>
-            </button>
             <button type="button" class="oy-btn oy-btn-ink" id="card-open-editor">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
               <span>Редактор</span>
@@ -5487,7 +5583,6 @@
       stream.appendChild(card);
 
       card.querySelector('#card-open-editor').addEventListener('click', openEditorMode);
-      card.querySelector('#card-ai-audit')?.addEventListener('click', () => runAiDirectorAudit('main'));
       card.querySelector('#card-dl-zip').addEventListener('click', exportZip);
       card.querySelector('#card-dl-srt').addEventListener('click', exportSrt);
       card.querySelector('#card-dl-mp4').addEventListener('click', renderRealVideo);
@@ -5636,7 +5731,8 @@
     }
 
     async function applyMainStudioActions(actions) {
-      if (!actions || typeof actions !== 'object') return;
+      const result = { frameAttempted: false, frameOk: false, frameCount: 0 };
+      if (!actions || typeof actions !== 'object') return result;
       if (actions.text) {
         const targets = actions.text.all
           ? project.scenes
@@ -5651,7 +5747,7 @@
           if (actions.text.pos) {
             tSc.overlayPos = actions.text.pos;
             tSc.overlayX = 50;
-            tSc.overlayY = actions.text.pos === 'top' ? 18 : (actions.text.pos === 'bottom' ? 76 : 44);
+            tSc.overlayY = actions.text.pos === 'top' ? 18 : (actions.text.pos === 'bottom' ? 62 : 44);
           }
           if (actions.text.size) tSc.overlaySize = actions.text.size;
           if (actions.text.opacity) tSc.overlayOpacity = actions.text.opacity;
@@ -5664,7 +5760,8 @@
       }
       if (actions.audio) {
         if (actions.audio.mood) project.audioMood = actions.audio.mood;
-        if (actions.audio.allDur) project.scenes.forEach((s) => { s.dur = actions.audio.allDur; });
+        if (actions.audio.targetTotalDur) fitScenesToTargetDuration(project.scenes, actions.audio.targetTotalDur);
+        else if (actions.audio.allDur) project.scenes.forEach((s) => { s.dur = actions.audio.allDur; });
         else if (actions.audio.dur && project.scenes[mainSelectedIdx]) project.scenes[mainSelectedIdx].dur = actions.audio.dur;
         if (actions.audio.autoPace) {
           project.scenes.forEach((s) => { s.dur = Math.max(3, Math.round((s.text || '').split(/\s+/).length / 2.3)); });
@@ -5674,11 +5771,14 @@
         showSubtitles = Boolean(actions.subtitles.on);
       }
       if (actions.frame && actions.frame.query) {
+        result.frameAttempted = true;
         const mType = actions.frame.type || mainMediaType;
         if (actions.frame.type) mainMediaType = actions.frame.type;
         try {
           const hits = await fetchPixabayMedia(actions.frame.query, mType, 6);
           if (hits.length) {
+            result.frameOk = true;
+            result.frameCount = hits.length;
             mainLiveMedia = hits;
             if (actions.frame.all) {
               project.scenes.forEach((sc, idx) => { sc.media = { ...hits[idx % hits.length] }; });
@@ -5721,6 +5821,7 @@
       }
       renderMainStoryboardCard(null);
       saveCurrentProjectToStore(true);
+      return result;
     }
 
     async function fetchPerScenePixabay(scenes, fallbackKw, mediaType) {
@@ -5747,6 +5848,7 @@
         } catch (e) {}
       }));
       if (firstBatch) mainLiveMedia = firstBatch;
+      return Boolean(firstBatch && firstBatch.length);
     }
 
     async function applyTopic(text, forcedIdx) {
@@ -5782,8 +5884,8 @@
       const isGreeting = /^(сәлем|салем|привет|hello|hi|ассалаумағалейкум|қалайсың|не істей аласың|көмектес)[\!\?\.\s]*$/i.test(low);
       if (isGreeting) {
         const chHint = channelProfile?.handle
-          ? `${channelProfile.handle} каналы дайын! Жоғарыдағы 3 идеяның бірін таңда, «✦ ИИ Талдау» бас немесе қандай видео жасайтынымызды жаз.`
-          : 'Сәлем! Алдымен жоғарыдан «Тіркеу» батырмасымен каналыңды қос немесе «✦ ИИ Талдау» арқылы жобаны тексерт.';
+          ? `${channelProfile.handle} каналы дайын! Жоғарыдағы 3 идеяның бірін таңда, «Аудит» бас немесе қандай видео жасайтынымызды жаз.`
+          : 'Сәлем! Алдымен жоғарыдан «Тіркеу» батырмасымен каналыңды қос немесе жобаны тексерт.';
         appendChatBubble('ai', chHint);
         return;
       }
@@ -5879,10 +5981,15 @@
           const localMainParsed = parseLocalStudioActions(text);
           if (Object.keys(localMainParsed.actions).length) {
             handledByAI = true;
-            await applyMainStudioActions(localMainParsed.actions);
+            const actionRes = await applyMainStudioActions(localMainParsed.actions);
+            let finishNotes = localMainParsed.notes.slice();
+            if (actionRes?.frameAttempted && !actionRes.frameOk) {
+              finishNotes = finishNotes.filter((n) => !/кадрларын (аштым|іздеп жатырмын)/.test(n));
+              finishNotes.push(`«${localMainParsed.actions.frame.query}» бойынша сыртқы медиа сервері қолжетімсіз (жергілікті кадрлар сақталды)`);
+            }
             tracker.setStep(1, 'done');
             tracker.setStep(2, 'done');
-            tracker.finish(localMainParsed.notes.join(' · ') || 'Видео параметрлерін сұрауың бойынша жаңарттым!');
+            tracker.finish(finishNotes.join(' · ') || 'Видео параметрлерін сұрауың бойынша жаңарттым!');
             return;
           }
         }
@@ -5898,21 +6005,25 @@
         searchKw = project.searchQuery || extractCleanTopic(text);
         tracker.setStep(wantsNewVideo ? 2 : 1, 'done');
         const srcNote = deepResearch?.sources?.length ? `${deepResearch.sources.length} дереккөз талданып, ` : '';
-        finalReply = `${srcNote}«${project.title}» тақырыбына ${project.scenes.length} сахналық толық ролик жиналды!`;
+        finalReply = `${srcNote}«${project.title}» тақырыбына ${project.scenes.length} сахналық (${totalDur()}с) толық ролик жиналды!`;
         renderMainStoryboardCard(null);
         saveCurrentProjectToStore(true);
       }
 
       // STEP 4: Fetch matching LIVE Pixabay photos/videos per scene
       if (wantsNewVideo) tracker.setStep(3, 'in_progress');
+      let gotLiveMedia = false;
       if (searchKw || project.scenes.some((s) => s.visualQuery && !s.media)) {
         try {
-          await fetchPerScenePixabay(project.scenes, searchKw || project.title, mainMediaType);
+          gotLiveMedia = await fetchPerScenePixabay(project.scenes, searchKw || project.title, mainMediaType);
         } catch (e) {}
       }
 
       // STEP 5 & 6: Pro Animations, Color Grading, Karaoke Subtitles, Self-Audit & Watch-Ready Polish
       if (wantsNewVideo) {
+        if (!gotLiveMedia && tracker.setStepTitle) {
+          tracker.setStepTitle(3, 'Жергілікті кадрлар қойылды (медиа-сервер оффлайн)');
+        }
         tracker.setStep(3, 'done');
         tracker.setStep(4, 'in_progress');
         const autoAnims = [
@@ -5932,7 +6043,7 @@
           }
           sc.overlayStyle = idx === 0 ? 'lime' : (idx === project.scenes.length - 1 ? 'glass' : 'box');
           sc.overlayPos = idx === 0 ? 'center' : 'bottom';
-          sc.overlayY = sc.overlayPos === 'center' ? 44 : 74;
+          sc.overlayY = sc.overlayPos === 'center' ? 44 : 62;
         });
         showSubtitles = true;
         subStyle = 'karaoke';
@@ -5960,10 +6071,6 @@
       if (!val) return;
       applyTopic(val, null);
       inp.value = '';
-    });
-
-    document.querySelectorAll('[data-quick-cmd]').forEach((btn) => {
-      btn.addEventListener('click', () => applyTopic(btn.dataset.quickCmd, null));
     });
 
     document.querySelectorAll('[data-starter]').forEach((btn) => {
@@ -5995,43 +6102,9 @@
     document.getElementById('ed-back-pill').addEventListener('click', closeEditorMode);
 
     // ============================================================
-    // CINEMA EDITOR LOGIC (1-to-1 + Photo Wing + 6 Designer Cursors)
+    // CINEMA EDITOR LOGIC
     // ============================================================
-    const swarmNodes = (() => {
-      const layer = document.getElementById('swarm-layer');
-      return SWARM_ROLES.map((r) => {
-        const el = document.createElement('div');
-        el.className = 'swarm-cursor';
-        el.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="#0b0e08" stroke="#ffffff" stroke-width="2"><path d="M4 3l7.5 18 2.6-7.2L21 11.2 4 3z"/></svg><span class="cursor-tag mono" style="border-color:${r.color};color:${r.color};">${r.name}</span>`;
-        layer.appendChild(el);
-        return el;
-      });
-    })();
-
     function triggerSwarm(msg) {
-      const W = window.innerWidth, H = window.innerHeight;
-      const safe = document.getElementById('safe-frame-box');
-      safe.classList.add('ai-editing');
-      const targets = [
-        { x: W * 0.35, y: H * 0.36 }, { x: W * 0.72, y: H * 0.28 },
-        { x: W * 0.42, y: H - 105 }, { x: W * 0.52, y: H * 0.56 },
-        { x: W * 0.48, y: H - 36 }, { x: W * 0.62, y: H * 0.38 }
-      ];
-      swarmNodes.forEach((n, i) => {
-        n.style.transition = 'none';
-        n.style.transform = `translate3d(${i % 2 === 0 ? -60 : W + 40}px, ${(H / 6) * (i + 0.5)}px, 0) scale(0.85)`;
-        n.classList.add('visible');
-        void n.offsetWidth;
-        n.style.transition = `transform ${0.7 + i * 0.07}s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease`;
-        n.style.transform = `translate3d(${targets[i].x}px, ${targets[i].y}px, 0) scale(1)`;
-      });
-      setTimeout(() => {
-        safe.classList.remove('ai-editing');
-        swarmNodes.forEach((n, i) => {
-          n.classList.remove('visible');
-          n.style.transform = `translate3d(${i % 2 === 0 ? -80 : W + 80}px, ${targets[i].y - 30}px, 0) scale(0.8)`;
-        });
-      }, 1500);
       if (msg) showToast(msg);
     }
 
@@ -6072,7 +6145,8 @@
     }
 
     function fmtTimecode(sec) {
-      const clamped = Math.max(0, Number(sec) || 0);
+      const n = Number(sec);
+      const clamped = Number.isFinite(n) ? Math.max(0, n) : 0;
       const totalMs = Math.round(clamped * 100);
       const cs = totalMs % 100;
       const wholeSec = Math.floor(totalMs / 100);
@@ -6083,7 +6157,12 @@
 
     function syncElapsed(idx) {
       let acc = 0;
-      for (let i = 0; i < idx; i++) acc += project.scenes[i].dur;
+      const scenes = project.scenes || [];
+      const limit = Math.min(Math.max(0, Number(idx) || 0), scenes.length);
+      for (let i = 0; i < limit; i++) {
+        const d = Number(scenes[i]?.dur);
+        acc += Number.isFinite(d) && d > 0 ? d : 5;
+      }
       playback.elapsed = acc;
       updateScrubber();
     }
@@ -6153,7 +6232,11 @@
       const subBtn = document.getElementById('btn-sub-toggle');
       if (subBtn) { subBtn.textContent = showSubtitles ? 'Қосулы' : 'Өшірулі'; subBtn.classList.toggle('active', showSubtitles); }
       const durRng = document.getElementById('scene-dur-range');
-      if (durRng) { durRng.value = sc.dur || 4; document.getElementById('scene-dur-val').textContent = `${sc.dur || 4}с`; }
+      if (durRng) { durRng.value = sc.dur || 4; document.getElementById('scene-dur-val').textContent = `${fmtSec(sc.dur || 4)}с`; }
+      const sDurRng = document.getElementById('script-dur-range');
+      if (sDurRng) { sDurRng.value = sc.dur || 4; document.getElementById('script-dur-val').textContent = `${fmtSec(sc.dur || 4)}с`; }
+      const wingTarget = document.getElementById('wing-target-scene');
+      if (wingTarget) wingTarget.textContent = `Сахна ${String(activeIdx + 1).padStart(2, '0')} · ${sc.stage || 'Сахна'}`;
       updateUndoRedoButtons();
 
       // Photo wing: show Pixabay live results if searched, else built-in + uploaded frames
@@ -6180,7 +6263,7 @@
           }
           renderEditorAll();
           showToast(`Pixabay кадры қосылды: ${chosen.title}`);
-          setTimeout(() => setWingOpen(false), 380);
+          if (window.innerWidth <= 768) setTimeout(() => setWingOpen(false), 320);
         }));
       } else {
         wg.innerHTML = FRAME_LIBRARY.map((f, i) => `
@@ -6190,41 +6273,45 @@
           </div>
         `).join('');
         wg.querySelectorAll('[data-wing-pick]').forEach((el) => el.addEventListener('click', () => {
+          pushHistorySnapshot();
           const wp = Number(el.dataset.wingPick); project.scenes[activeIdx].frameIdx = wp; project.scenes[activeIdx].media = { ...FRAME_LIBRARY[wp % FRAME_LIBRARY.length] };
           renderEditorAll();
           showToast(`Кадр ауыстырылды: ${FRAME_LIBRARY[project.scenes[activeIdx].frameIdx].title}`);
-          setTimeout(() => setWingOpen(false), 380);
+          if (window.innerWidth <= 768) setTimeout(() => setWingOpen(false), 320);
         }));
       }
 
-      // Ruler & Clips
+      // Ruler & Clips (exact totalDur() tick at end)
       const total = totalDur();
+      const step = total <= 12 ? 2 : (total <= 30 ? 5 : 10);
       const parts = [];
-      for (let t = 0; t <= total; t += 5) {
+      for (let t = 0; t < total; t += step) {
         parts.push(`<span>${t}s</span>`);
-        if (t + 5 <= total) parts.push('<span class="ruler-dot"></span><span class="ruler-dot"></span>');
+        if (t + step < total) parts.push('<span class="ruler-dot"></span>');
       }
+      parts.push(`<span>${fmtSec(total)}s</span>`);
       document.getElementById('ruler-row').innerHTML = parts.join('');
 
       const row = document.getElementById('clips-row');
       row.innerHTML = project.scenes.map((s, idx) => `
         <div class="clip-pill ${idx === activeIdx ? 'active' : ''}" draggable="true" data-clip="${idx}" style="flex-grow:${s.dur};">
           <img src="${getSceneMedia(s).src}" alt="" />
-          <button type="button" class="clip-handle left" data-trim-minus="${idx}" title="-1 сек">&lt;</button>
-          <span class="clip-dur-tag mono">${s.dur}s${(s.speed && s.speed !== 1) ? ` · ${s.speed}x` : ''}</span>
+          <button type="button" class="clip-handle left" data-trim-handle="left" data-trim-idx="${idx}" title="Солға сүйреп қысқарт/соз немесе −0.5с">&lt;</button>
+          <span class="clip-dur-tag mono">${fmtSec(s.dur)}s${(s.speed && s.speed !== 1) ? ` · ${s.speed}x` : ''}</span>
           <span class="playhead-needle"></span>
-          <button type="button" class="clip-handle right" data-trim-plus="${idx}" title="+1 сек">&gt;</button>
+          <button type="button" class="clip-handle right" data-trim-handle="right" data-trim-idx="${idx}" title="Оңға сүйреп соз/қысқарт немесе +0.5с">&gt;</button>
         </div>
       `).join('');
       let dragSrcIdx = -1;
       row.querySelectorAll('[data-clip]').forEach((el) => {
         el.addEventListener('click', (e) => {
-          if (e.target.closest('[data-trim-minus]') || e.target.closest('[data-trim-plus]')) return;
+          if (e.target.closest('[data-trim-handle]')) return;
           activeIdx = Number(el.dataset.clip);
           syncElapsed(activeIdx);
           renderEditorAll();
         });
         el.addEventListener('dragstart', (e) => {
+          if (e.target.closest('[data-trim-handle]')) { e.preventDefault(); return; }
           dragSrcIdx = Number(el.dataset.clip);
           el.classList.add('dragging-clip');
           e.dataTransfer.effectAllowed = 'move';
@@ -6255,20 +6342,68 @@
           dragSrcIdx = -1;
         });
       });
-      row.querySelectorAll('[data-trim-minus]').forEach((b) => b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const i = Number(b.dataset.trimMinus);
-        project.scenes[i].dur = Math.max(2, (project.scenes[i].dur || 4) - 1);
-        renderEditorAll();
-        showToast(`${i + 1}-сахна: ${project.scenes[i].dur}с`);
-      }));
-      row.querySelectorAll('[data-trim-plus]').forEach((b) => b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const i = Number(b.dataset.trimPlus);
-        project.scenes[i].dur = Math.min(30, (project.scenes[i].dur || 4) + 1);
-        renderEditorAll();
-        showToast(`${i + 1}-сахна: ${project.scenes[i].dur}с`);
-      }));
+      row.querySelectorAll('[data-trim-handle]').forEach((b) => {
+        b.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          const i = Number(b.dataset.trimIdx);
+          const isRight = b.dataset.trimHandle === 'right';
+          const pill = b.closest('.clip-pill');
+          if (!project.scenes[i] || !pill) return;
+          pill.draggable = false;
+          pushHistorySnapshot();
+          const startX = e.clientX;
+          const startDur = Number(project.scenes[i].dur) || 4;
+          const pxPerSec = Math.max(12, row.getBoundingClientRect().width / Math.max(1, totalDur()));
+          let moved = false;
+          try { b.setPointerCapture(e.pointerId); } catch (_) {}
+
+          const onMove = (ev) => {
+            const dx = ev.clientX - startX;
+            if (Math.abs(dx) >= 3) moved = true;
+            if (!moved) return;
+            const deltaSec = ((isRight ? 1 : -1) * dx) / pxPerSec;
+            const nextDur = Math.max(1, Math.min(30, Math.round((startDur + deltaSec) * 2) / 2));
+            project.scenes[i].dur = nextDur;
+            pill.style.flexGrow = String(nextDur);
+            const tag = pill.querySelector('.clip-dur-tag');
+            if (tag) tag.textContent = `${fmtSec(nextDur)}s${(project.scenes[i].speed && project.scenes[i].speed !== 1) ? ` · ${project.scenes[i].speed}x` : ''}`;
+            const totEl = document.getElementById('pill-duration');
+            if (totEl) totEl.textContent = `${totalDur()}s`;
+            if (i === activeIdx) {
+              const sv = document.getElementById('scene-dur-val');
+              if (sv) sv.textContent = `${fmtSec(nextDur)}с`;
+              const sr = document.getElementById('scene-dur-range');
+              if (sr) sr.value = nextDur;
+              const sdv = document.getElementById('script-dur-val');
+              if (sdv) sdv.textContent = `${fmtSec(nextDur)}с`;
+              const sdr = document.getElementById('script-dur-range');
+              if (sdr) sdr.value = nextDur;
+            }
+            const tChip = document.querySelector(`#tl-text-track [data-tl-txt="${i}"]`);
+            if (tChip) tChip.style.flexGrow = String(nextDur);
+            updateScrubber();
+          };
+
+          const onEnd = () => {
+            b.removeEventListener('pointermove', onMove);
+            b.removeEventListener('pointerup', onEnd);
+            b.removeEventListener('pointercancel', onEnd);
+            pill.draggable = true;
+            if (!moved) {
+              const stepVal = isRight ? 0.5 : -0.5;
+              project.scenes[i].dur = Math.max(1, Math.min(30, Math.round(((Number(project.scenes[i].dur) || 4) + stepVal) * 2) / 2));
+            }
+            renderEditorAll();
+            saveCurrentProjectToStore(true);
+            showToast(`${i + 1}-сахна: ${fmtSec(project.scenes[i].dur)}с`);
+          };
+
+          b.addEventListener('pointermove', onMove);
+          b.addEventListener('pointerup', onEnd);
+          b.addEventListener('pointercancel', onEnd);
+        });
+      });
 
       // Multi-track: Text & Audio tracks
       const txtTrack = document.getElementById('tl-text-track');
@@ -6352,99 +6487,26 @@
       syncTextLayerUI();
     });
 
-    // Choreographed Real AI Cursor Sequence (ONLY runs when user triggers the lime wand / auto-design!)
-    function spawnClickRipple(x, y) {
-      const r = document.createElement('div');
-      r.className = 'cursor-click-ring';
-      r.style.left = x + 'px';
-      r.style.top = y + 'px';
-      document.body.appendChild(r);
-      setTimeout(() => r.remove(), 520);
-    }
-
-    async function runChoreographedCursorEdit() {
-      const cursor = swarmNodes[0]; // Primary Designer Cursor ("Дизайнер")
-      const tag = cursor.querySelector('.cursor-tag');
-      if (tag) tag.textContent = 'AirReel · Редактор';
-      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      const moveToEl = async (el, offsetX = 0.5, offsetY = 0.5, dur = 520) => {
-        const rect = el.getBoundingClientRect();
-        const x = rect.left + rect.width * offsetX;
-        const y = rect.top + rect.height * offsetY;
-        cursor.style.transition = `transform ${dur}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease`;
-        cursor.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1)`;
-        await sleep(dur + 80);
-        spawnClickRipple(x, y);
-        return { x, y };
-      };
-
+    function applyAutoTextLayout() {
       const sc = project.scenes[activeIdx];
+      if (!sc) return;
       ensureOverlayProps(sc);
-      cursor.style.transition = 'none';
-      cursor.style.transform = `translate3d(${window.innerWidth * 0.5}px, ${window.innerHeight + 40}px, 0) scale(0.9)`;
-      cursor.classList.add('visible');
-      void cursor.offsetWidth;
-
-      // Step 1: Glide to T tool icon and click it to open Text Panel
-      showToast('Көмекші текст қабатын ашуда...');
-      await moveToEl(document.getElementById('tool-text'));
       setEditorRightMode('text');
-      syncTextLayerUI();
-      await sleep(220);
-
-      // Step 2: Glide to Text Input and type a crisp hook phrase live
-      const textInp = document.getElementById('overlay-text-input');
-      await moveToEl(textInp, 0.35, 0.5, 480);
-      const sampleText = sc.overlayText.trim() || (sc.stage === 'Басы (Хук)' ? '3 секундтық кино-кадр' : sc.stage);
-      sc.overlayText = '';
-      for (let i = 1; i <= sampleText.length; i++) {
-        sc.overlayText = sampleText.slice(0, i);
-        syncTextLayerUI();
-        await sleep(34);
+      if (!sc.overlayText || !sc.overlayText.trim()) {
+        sc.overlayText = sc.stage === 'Басы (Хук)' ? '3 секундтық кино-кадр' : (sc.stage || 'БАСТЫ СӘТ');
       }
-
-      // Step 3: Click "Шыны" glass style button
-      const glassBtn = document.querySelector('[data-tstyle="glass"]');
-      if (glassBtn) {
-        await moveToEl(glassBtn, 0.5, 0.5, 420);
-        sc.overlayStyle = 'glass';
-        syncTextLayerUI();
-      }
-
-      // Step 4: Glide to Size & Opacity sliders and tune them
-      const sizeSlider = document.getElementById('overlay-size-range');
-      await moveToEl(sizeSlider, 0.65, 0.5, 400);
+      sc.overlayStyle = 'glass';
       sc.overlaySize = 38;
       sc.overlayOpacity = 94;
+      sc.overlayX = 50;
+      sc.overlayY = 30;
       syncTextLayerUI();
-
-      // Step 5: Physically drag the text on canvas to a clean focal point
-      const layerEl = document.getElementById('canvas-text-layer');
-      await moveToEl(layerEl, 0.5, 0.5, 460);
-      layerEl.classList.add('dragging');
-      const targetX = 46, targetY = 30;
-      const steps = 16;
-      const startX = sc.overlayX, startY = sc.overlayY;
-      for (let s = 1; s <= steps; s++) {
-        sc.overlayX = startX + ((targetX - startX) * s) / steps;
-        sc.overlayY = startY + ((targetY - startY) * s) / steps;
-        syncTextLayerUI();
-        const px = (sc.overlayX / 100) * window.innerWidth;
-        const py = (sc.overlayY / 100) * window.innerHeight;
-        cursor.style.transition = 'transform 45ms linear';
-        cursor.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1)`;
-        await sleep(36);
-      }
-      layerEl.classList.remove('dragging');
-
-      // Glide cursor gracefully away
-      await sleep(250);
-      cursor.classList.remove('visible');
-      showToast('Текст реттелді — енді өзің кез келген жерге сүйрей аласың!');
+      scheduleAutoSave();
+      showToast('Текст реттелді');
     }
 
-    document.getElementById('btn-wand-photos').addEventListener('click', runChoreographedCursorEdit);
-    document.getElementById('btn-prompt-send').addEventListener('click', () => { if (editorRightMode === 'text') runChoreographedCursorEdit(); else { setWingOpen(true); showToast('Кадрлар панелі ашылды'); } });
+    document.getElementById('btn-wand-photos').addEventListener('click', applyAutoTextLayout);
+    document.getElementById('btn-prompt-send').addEventListener('click', () => { if (editorRightMode === 'text') applyAutoTextLayout(); else { setWingOpen(true); showToast('Кадрлар панелі ашылды'); } });
     
     document.getElementById('tool-music').addEventListener('click', () => setEditorRightMode('audio'));
     document.getElementById('tool-anim').addEventListener('click', () => { setEditorRightMode(editorRightMode === 'anim' ? 'script' : 'anim'); syncAnimationPanelUI(); });
@@ -6497,14 +6559,16 @@
     });
     document.getElementById('tool-subtitles').addEventListener('click', () => setEditorRightMode('subtitles'));
     
-    document.getElementById('btn-prompt-wave').addEventListener('click', () => { project.scenes.forEach((s) => { s.dur = Math.max(3, Math.round((s.text || '').split(/\s+/).length / 2.3)); }); renderEditorAll(); showToast('Авто-тайминг жаңартылды'); });
+    document.getElementById('btn-prompt-wave').addEventListener('click', () => { pushHistorySnapshot(); project.scenes.forEach((s) => { s.dur = Math.max(3, Math.round((s.text || '').split(/\s+/).length / 2.3)); }); renderEditorAll(); saveCurrentProjectToStore(true); showToast('Авто-тайминг жаңартылды'); });
     document.getElementById('tool-color').addEventListener('click', () => setEditorRightMode('color'));
     document.getElementById('tool-text').addEventListener('click', () => { setEditorRightMode(editorRightMode === 'text' ? 'script' : 'text'); syncTextLayerUI(); });
     document.getElementById('ed-add-scene').addEventListener('click', () => {
+      pushHistorySnapshot();
       project.scenes.push({ stage: 'Жаңа сахна', dur: 6, text: 'Жаңа сахна сипаттамасы...', frameIdx: project.scenes.length % FRAME_LIBRARY.length });
       activeIdx = project.scenes.length - 1;
       syncElapsed(activeIdx);
       renderEditorAll();
+      saveCurrentProjectToStore(true);
       setWingOpen(true);
     });
     document.getElementById('btn-prev-scene').addEventListener('click', () => { activeIdx = Math.max(0, activeIdx - 1); syncElapsed(activeIdx); renderEditorAll(); });
@@ -6513,12 +6577,27 @@
     document.getElementById('pill-format').addEventListener('click', () => { project.format = project.format === '9:16' ? '16:9' : '9:16'; renderEditorAll(); });
     document.getElementById('pill-lut').addEventListener('click', () => { lutIdx = (lutIdx + 1) % LUTS.length; renderEditorAll(); });
 
+    function stopEditorPlayback(resetToEnd = false) {
+      playback.playing = false;
+      playback.lastTs = 0;
+      if (resetToEnd) playback.elapsed = totalDur();
+      const btn = document.getElementById('btn-play-toggle');
+      if (btn) btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
+      document.getElementById('stage-bg-img')?.classList.remove('is-playing');
+      if (bgAudioEl) bgAudioEl.pause();
+      if (playback.raf) { cancelAnimationFrame(playback.raf); playback.raf = null; }
+      updateScrubber();
+    }
+
     function playLoop(ts) {
       if (!playback.playing) return;
       if (!playback.lastTs) playback.lastTs = ts;
       playback.elapsed += (ts - playback.lastTs) / 1000;
       playback.lastTs = ts;
-      if (playback.elapsed >= totalDur()) playback.elapsed = 0;
+      if (playback.elapsed >= totalDur()) {
+        stopEditorPlayback(true);
+        return;
+      }
       let acc = 0, found = 0;
       for (let i = 0; i < project.scenes.length; i++) { if (playback.elapsed < acc + project.scenes[i].dur) { found = i; break; } acc += project.scenes[i].dur; }
       if (found !== activeIdx) { activeIdx = found; renderEditorAll(); } else updateScrubber();
@@ -6529,12 +6608,21 @@
       playback.raf = requestAnimationFrame(playLoop);
     }
     document.getElementById('btn-play-toggle').addEventListener('click', () => {
-      playback.playing = !playback.playing; playback.lastTs = 0;
-      document.getElementById('btn-play-toggle').innerHTML = playback.playing
-        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`
-        : `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
-      document.getElementById('stage-bg-img').classList.toggle('is-playing', playback.playing);
-      if (playback.playing) { if (bgAudioEl) { bgAudioEl.volume = Math.max(0, Math.min(1, audioVolume / 100)); bgAudioEl.play().catch(()=>{}); } playback.raf = requestAnimationFrame(playLoop); } else { if (bgAudioEl) bgAudioEl.pause(); if (playback.raf) cancelAnimationFrame(playback.raf); }
+      if (playback.playing) {
+        stopEditorPlayback(false);
+        return;
+      }
+      if (playback.elapsed >= totalDur() - 0.05) {
+        playback.elapsed = 0;
+        activeIdx = 0;
+        renderEditorAll();
+      }
+      playback.playing = true;
+      playback.lastTs = 0;
+      document.getElementById('btn-play-toggle').innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+      document.getElementById('stage-bg-img').classList.add('is-playing');
+      if (bgAudioEl) { bgAudioEl.volume = Math.max(0, Math.min(1, audioVolume / 100)); bgAudioEl.play().catch(()=>{}); }
+      playback.raf = requestAnimationFrame(playLoop);
     });
 
     // Pure-JS ZIP + SRT Export
@@ -6555,20 +6643,58 @@
       ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, cs, true); ev.setUint32(16, off, true);
       return new Blob([...lp, ...cp, e], { type: 'application/zip' });
     }
-    function dataUrlBytes(u) { const i = u.indexOf(','); if (i === -1) return null; const b = atob(u.slice(i + 1)), a = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) a[k] = b.charCodeAt(k); return a; }
-    function makeSrt() { let cur = 0; return project.scenes.map((sc, i) => { const s = fmtSrt(cur), e = fmtSrt(cur + sc.dur); cur += sc.dur; return `${i + 1}\n${s} --> ${e}\n${sc.text}\n`; }).join('\n'); }
+    function dataUrlBytes(u) {
+      if (typeof u !== 'string' || !u.startsWith('data:')) return null;
+      const i = u.indexOf(',');
+      if (i === -1) return null;
+      try {
+        const b = atob(u.slice(i + 1));
+        const a = new Uint8Array(b.length);
+        for (let k = 0; k < b.length; k++) a[k] = b.charCodeAt(k);
+        return a;
+      } catch {
+        return null;
+      }
+    }
+    function makeSrt() {
+      let cur = 0;
+      return (project.scenes || []).map((sc, i) => {
+        const d = Number(sc?.dur);
+        const dur = Number.isFinite(d) && d > 0 ? d : 5;
+        const s = fmtSrt(cur), e = fmtSrt(cur + dur);
+        cur += dur;
+        return `${i + 1}\n${s} --> ${e}\n${sc?.text || ''}\n`;
+      }).join('\n');
+    }
     function downloadBlob(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 200); }
 
     function exportSrt() { downloadBlob(new Blob([makeSrt()], { type: 'text/plain;charset=utf-8' }), 'airreel_subtitles.srt'); showToast('.SRT жүктелді'); }
-    function exportZip() {
-      const files = [{ name: 'subtitles.srt', data: makeSrt() }];
-      project.scenes.forEach((sc, i) => {
+    async function exportZip() {
+      const files = [
+        { name: 'subtitles.srt', data: makeSrt() },
+        { name: 'project.json', data: JSON.stringify(sanitizeProjectForStorage(project), null, 2) }
+      ];
+      let frameCount = 0;
+      for (let i = 0; i < (project.scenes || []).length; i++) {
+        const sc = project.scenes[i];
         const fr = getSceneMedia(sc);
-        const b = dataUrlBytes(fr.src);
-        if (b) files.push({ name: `frames/${String(i + 1).padStart(2, '0')}_${fr.id}.jpg`, data: b });
-      });
+        let bytes = dataUrlBytes(fr.src);
+        if (!bytes && fr.src) {
+          try {
+            const safe = /^https?:\/\//i.test(fr.src) ? await fetchCorsSafeMediaUrl(fr.src) : { url: fr.src, revoke: false };
+            const resp = await fetch(safe.url);
+            if (resp.ok) bytes = new Uint8Array(await resp.arrayBuffer());
+            if (safe.revoke) { try { URL.revokeObjectURL(safe.url); } catch (_) {} }
+          } catch (_) {}
+        }
+        if (bytes && bytes.length) {
+          const safeId = String(fr.id || 'frame').replace(/[^a-zA-Z0-9_-]/g, '');
+          files.push({ name: `frames/${String(i + 1).padStart(2, '0')}_${safeId}.jpg`, data: bytes });
+          frameCount++;
+        }
+      }
       downloadBlob(buildZip(files), 'airreel_pack.zip');
-      showToast('ZIP пакет (кадрлар + .SRT) жүктелді');
+      showToast(`ZIP пакет жүктелді (${frameCount} кадр + .SRT)`);
     }
 
     document.getElementById('dock-zip').addEventListener('click', exportZip);
@@ -6576,12 +6702,31 @@
 
     // Saved Projects Modal (Cloud Firestore + localStorage fallback + Search, Duplicate, JSON Export/Import, Confirm Delete)
     let savedSearchQuery = '';
+    function validateImportedProject(parsed) {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { ok: false, error: 'Жарамсыз JSON жоба файлы' };
+      }
+      if (!Array.isArray(parsed.scenes) || !parsed.scenes.length) {
+        return { ok: false, error: 'Жарамсыз JSON жоба файлы' };
+      }
+      const validScenes = parsed.scenes.filter((s) => s && typeof s === 'object' && !Array.isArray(s));
+      if (!validScenes.length) {
+        return { ok: false, error: 'Жарамсыз JSON жоба файлы' };
+      }
+      return {
+        ok: true,
+        project: {
+          ...parsed,
+          scenes: validScenes.slice(0, 100)
+        }
+      };
+    }
     function renderSavedModalContent() {
       const body = document.getElementById('saved-body');
       if (!body) return;
       const isSignedIn = Boolean(window.AirReelCloud?.isSignedIn());
       const syncText = isSignedIn
-        ? `☁ ${escapeHtml(window.AirReelCloud.userEmail() || 'Google')} · Авто-синхрондау қосулы`
+        ? `${escapeHtml(window.AirReelCloud.userEmail() || 'Google')} · Авто-синхрондау қосулы`
         : 'Жергілікті жады · Құрылғылар арасында синхрондау үшін жоғарыдан «Кіру» бас';
 
       const q = savedSearchQuery.trim().toLowerCase();
@@ -6627,7 +6772,7 @@
             <button id="btn-save-current-proj" type="button" class="oy-btn oy-btn-ink" style="height:30px;padding:0 12px;font-size:11.5px;">+ Сақтау</button>
           </div>
         </div>
-        <input id="saved-search-input" type="search" value="${escapeHtml(savedSearchQuery)}" placeholder="Жоба атауы бойынша іздеу..." style="width:100%;height:36px;padding:0 12px;border-radius:12px;border:1px solid rgba(15,23,42,0.12);background:rgba(255,255,255,0.85);font-size:13px;outline:none;margin:8px 0 4px;" />
+        <input id="saved-search-input" type="search" value="${escapeHtml(savedSearchQuery)}" placeholder="Жоба атауы бойынша іздеу..." style="width:100%;height:36px;padding:0 12px;border-radius:12px;border:1px solid var(--stroke-1);background:var(--fill-3);color:var(--text-1);font-size:13px;outline:none;margin:8px 0 4px;" />
         <div class="saved-section-label">Менің жобаларым (${filtered.length}/${savedProjects.length})</div>
         <div id="saved-user-list" style="display:flex;flex-direction:column;gap:8px;max-height:210px;overflow-y:auto;">${userRows}</div>
         <div class="saved-section-label">Дайын үлгілер</div>
@@ -6657,19 +6802,29 @@
         const file = e.target.files?.[0];
         if (!file) return;
         try {
-          const parsed = JSON.parse(await file.text());
-          if (!parsed || !Array.isArray(parsed.scenes) || !parsed.scenes.length) {
-            showToast('Жарамсыз JSON жоба файлы');
+          if (file.size > 5 * 1024 * 1024) {
+            showToast('Файл өлшемі тым үлкен (макс. 5 МБ)');
             return;
           }
-          parsed.id = 'proj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-          loadSavedProjectIntoStudio(parsed);
+          const parsed = JSON.parse(await file.text());
+          const check = validateImportedProject(parsed);
+          if (!check.ok) {
+            showToast(check.error);
+            return;
+          }
+          const cleanSnap = sanitizeProjectForStorage({
+            ...check.project,
+            id: 'proj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)
+          });
+          loadSavedProjectIntoStudio(cleanSnap);
           await saveCurrentProjectToStore(true);
           renderSavedModalContent();
           document.getElementById('saved-modal').classList.add('hidden');
-          showToast(`Жоба импортталды: ${parsed.title || 'Жаңа жоба'}`);
+          showToast(`Жоба импортталды: ${cleanSnap.title || 'Жаңа жоба'}`);
         } catch (err) {
           showToast('JSON оқу қатесі — файл бүлінген болуы мүмкін');
+        } finally {
+          e.target.value = '';
         }
       });
 
@@ -6759,6 +6914,7 @@
       ensureOverlayProps(sc);
       sc.overlayText = e.target.value;
       syncTextLayerUI();
+      scheduleAutoSave();
     });
     document.getElementById('overlay-size-range').addEventListener('input', (e) => {
       const sc = project.scenes[activeIdx];
@@ -6771,7 +6927,7 @@
       ensureOverlayProps(sc);
       sc.overlayPos = b.dataset.tpos;
       sc.overlayX = 50;
-      sc.overlayY = b.dataset.tpos === 'top' ? 18 : b.dataset.tpos === 'bottom' ? 68 : 44;
+      sc.overlayY = b.dataset.tpos === 'top' ? 18 : b.dataset.tpos === 'bottom' ? 62 : 44;
       syncTextLayerUI();
     }));
     document.querySelectorAll('[data-tstyle]').forEach((b) => b.addEventListener('click', () => {
@@ -6781,19 +6937,53 @@
       syncTextLayerUI();
     }));
 
-    // Local Photo Upload (Phone gallery or PC)
+    // Local Photo & Video Upload (Phone gallery or PC)
     document.getElementById('local-photo-upload').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 24) || 'Менің медиа';
+      if (file.type.startsWith('video/')) {
+        const videoUrl = URL.createObjectURL(file);
+        const fallbackSrc = FRAME_LIBRARY[activeIdx % FRAME_LIBRARY.length]?.src || '/assets/frames/cinema-lens.jpg';
+        const pushVideoItem = (posterSrc) => {
+          pushHistorySnapshot();
+          const uploadedVid = { id: 'user-vid-' + Date.now(), title: cleanName, tag: 'Өз видео', src: posterSrc || fallbackSrc, videoUrl, type: 'video' };
+          FRAME_LIBRARY.unshift(uploadedVid);
+          project.scenes.forEach((s) => { s.frameIdx = (s.frameIdx || 0) + 1; });
+          project.scenes[activeIdx].frameIdx = 0;
+          project.scenes[activeIdx].media = { ...uploadedVid };
+          renderEditorAll();
+          saveCurrentProjectToStore(true);
+          showToast('Өз видеоң клипке қосылды!');
+        };
+        const tmpVid = document.createElement('video');
+        tmpVid.muted = true;
+        tmpVid.playsInline = true;
+        tmpVid.preload = 'metadata';
+        tmpVid.src = videoUrl;
+        tmpVid.onloadeddata = () => { try { tmpVid.currentTime = Math.min(0.3, tmpVid.duration || 0); } catch (_) { pushVideoItem(fallbackSrc); } };
+        tmpVid.onseeked = () => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = 320; c.height = 240;
+            c.getContext('2d')?.drawImage(tmpVid, 0, 0, c.width, c.height);
+            pushVideoItem(c.toDataURL('image/jpeg', 0.72));
+          } catch (_) { pushVideoItem(fallbackSrc); }
+        };
+        tmpVid.onerror = () => pushVideoItem(fallbackSrc);
+        e.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
-        const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 24) || 'Менің фото';
+        pushHistorySnapshot();
         const uploadedItem = { id: 'user-' + Date.now(), title: cleanName, tag: 'Өз фото', src: reader.result, type: 'photo' };
         FRAME_LIBRARY.unshift(uploadedItem);
         project.scenes.forEach((s) => { s.frameIdx = (s.frameIdx || 0) + 1; });
         project.scenes[activeIdx].frameIdx = 0;
         project.scenes[activeIdx].media = { ...uploadedItem };
         renderEditorAll();
+        saveCurrentProjectToStore(true);
         showToast('Өз фотоң клипке қосылды!');
       };
       reader.readAsDataURL(file);
@@ -6803,10 +6993,12 @@
     // Delete current scene
     document.getElementById('btn-delete-scene').addEventListener('click', () => {
       if (project.scenes.length <= 1) { showToast('Кемінде 1 сахна қалуы керек'); return; }
+      pushHistorySnapshot();
       project.scenes.splice(activeIdx, 1);
       activeIdx = Math.max(0, activeIdx - 1);
       syncElapsed(activeIdx);
       renderEditorAll();
+      saveCurrentProjectToStore(true);
       showToast('Сахна өшірілді');
     });
 
@@ -6903,6 +7095,8 @@
       renderCancelRequested = true;
       const st = document.getElementById('render-status');
       if (st) st.textContent = 'Тоқтатылуда...';
+      const etaEl = document.getElementById('render-eta');
+      if (etaEl) etaEl.textContent = 'Тоқтатылуда...';
     });
 
     async function renderRealVideo() {
@@ -6914,9 +7108,13 @@
       const overlay = document.getElementById('render-overlay');
       const fill = document.getElementById('render-bar-fill');
       const status = document.getElementById('render-status');
+      const pctEl = document.getElementById('render-pct');
+      const etaEl = document.getElementById('render-eta');
       overlay.classList.remove('hidden');
       fill.style.width = '4%';
       status.textContent = 'HD кадрлар мен видео клиптер дайындалуда...';
+      if (pctEl) pctEl.textContent = '4%';
+      if (etaEl) etaEl.textContent = 'Дайындалуда...';
 
       const is916 = project.format === '9:16';
       const W = is916 ? 720 : 1280;
@@ -7063,6 +7261,7 @@
       const totalMs = totalSec * 1000;
       let elapsedMs = 0;
       const frameDurationMs = 1000 / FPS;
+      const renderStartWall = performance.now();
 
       for (let i = 0; i < project.scenes.length; i++) {
         const sc = project.scenes[i];
@@ -7334,7 +7533,17 @@
 
           elapsedMs += frameDurationMs;
           const capPct = hasNativeMp4 ? 97 : 76;
-          fill.style.width = `${Math.min(capPct, Math.max(5, Math.round((elapsedMs / totalMs) * capPct)))}%`;
+          const pct = Math.min(capPct, Math.max(5, Math.round((elapsedMs / totalMs) * capPct)));
+          fill.style.width = `${pct}%`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (etaEl) {
+            const wallSec = (performance.now() - renderStartWall) / 1000;
+            const frac = Math.max(0.02, elapsedMs / totalMs);
+            const remSec = wallSec < 0.8
+              ? Math.max(1, Math.ceil((totalMs - elapsedMs) / 1000))
+              : Math.max(1, Math.ceil(wallSec / frac - wallSec));
+            etaEl.textContent = `~${remSec}с қалды`;
+          }
 
           const targetWall = segStartWall + (f + 1) * frameDurationMs;
           const waitMs = Math.max(4, Math.round(targetWall - performance.now()));
@@ -7362,9 +7571,12 @@
 
       if (!hasNativeMp4) {
         status.textContent = 'iPhone / Telegram / TikTok үшін .mp4 форматына кодталуда...';
+        if (etaEl) etaEl.textContent = 'MP4 кодтау...';
         try {
           outBlob = await transcodeWebmToMp4(outBlob, (p) => {
-            fill.style.width = `${76 + Math.round(p * 23)}%`;
+            const tPct = 76 + Math.round(p * 23);
+            fill.style.width = `${tPct}%`;
+            if (pctEl) pctEl.textContent = `${tPct}%`;
           });
         } catch (ffErr) {
           outExt = 'webm';
@@ -7372,6 +7584,8 @@
       }
 
       fill.style.width = '100%';
+      if (pctEl) pctEl.textContent = '100%';
+      if (etaEl) etaEl.textContent = 'Дайын!';
       downloadBlob(outBlob, `airreel_video.${outExt}`);
       setTimeout(() => {
         overlay.classList.add('hidden');
@@ -7413,17 +7627,40 @@
       scheduleAutoSave();
     });
 
-    document.getElementById('scene-dur-range').addEventListener('input', (e) => {
-      project.scenes[activeIdx].dur = Number(e.target.value);
-      document.getElementById('scene-dur-val').textContent = `${e.target.value}с`;
+    const applySceneDurChange = (nextVal, saveNow = false) => {
+      const d = Math.max(1, Math.min(30, Math.round((Number(nextVal) || 4) * 2) / 2));
+      project.scenes[activeIdx].dur = d;
+      const sdv = document.getElementById('script-dur-val');
+      if (sdv) sdv.textContent = `${fmtSec(d)}с`;
+      const sdr = document.getElementById('script-dur-range');
+      if (sdr) sdr.value = d;
+      const dv = document.getElementById('scene-dur-val');
+      if (dv) dv.textContent = `${fmtSec(d)}с`;
+      const dr = document.getElementById('scene-dur-range');
+      if (dr) dr.value = d;
       renderEditorAll();
+      if (saveNow) saveCurrentProjectToStore(true);
+    };
+    document.getElementById('scene-dur-range').addEventListener('input', (e) => applySceneDurChange(e.target.value, false));
+    document.getElementById('scene-dur-range').addEventListener('change', () => { pushHistorySnapshot(); saveCurrentProjectToStore(true); });
+    document.getElementById('script-dur-range')?.addEventListener('input', (e) => applySceneDurChange(e.target.value, false));
+    document.getElementById('script-dur-range')?.addEventListener('change', () => { pushHistorySnapshot(); saveCurrentProjectToStore(true); });
+    document.getElementById('btn-script-dur-minus')?.addEventListener('click', () => {
+      pushHistorySnapshot();
+      applySceneDurChange((Number(project.scenes[activeIdx]?.dur) || 4) - 0.5, true);
+    });
+    document.getElementById('btn-script-dur-plus')?.addEventListener('click', () => {
+      pushHistorySnapshot();
+      applySceneDurChange((Number(project.scenes[activeIdx]?.dur) || 4) + 0.5, true);
     });
     document.getElementById('btn-audio-hook3').addEventListener('click', () => {
-      project.scenes[0].dur = 3; renderEditorAll(); showToast('1-сахна хукы 3с болды');
+      pushHistorySnapshot();
+      project.scenes[0].dur = 3; renderEditorAll(); saveCurrentProjectToStore(true); showToast('1-сахна хукы 3с болды');
     });
     document.getElementById('btn-audio-autopace').addEventListener('click', () => {
+      pushHistorySnapshot();
       project.scenes.forEach((s) => { s.dur = Math.max(3, Math.round((s.text || '').split(/\s+/).length / 2.3)); });
-      renderEditorAll(); showToast('Авто-тайминг реттелді');
+      renderEditorAll(); saveCurrentProjectToStore(true); showToast('Авто-тайминг реттелді');
     });
     document.getElementById('local-audio-upload').addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
@@ -7459,17 +7696,17 @@
     document.getElementById('btn-reset-api').addEventListener('click', () => {
       try {
         localStorage.removeItem(OPENAI_KEY_STORAGE);
-        localStorage.setItem(OPENAI_MODEL_STORAGE, 'gpt-6-luna');
+        localStorage.setItem(OPENAI_MODEL_STORAGE, 'gpt-4o-mini');
       } catch (e) {}
       document.getElementById('openai-key-input').value = '';
-      document.getElementById('openai-model-input').value = 'gpt-6-luna';
+      document.getElementById('openai-model-input').value = 'gpt-4o-mini';
       document.getElementById('api-modal').classList.add('hidden');
-      showToast('Сервер проксиі (/api/ai · gpt-6-luna) қалпына келтірілді');
+      showToast('Сервер проксиі (/api/ai · gpt-4o-mini) қалпына келтірілді');
     });
     document.getElementById('btn-save-api').addEventListener('click', () => {
       try {
         localStorage.setItem(OPENAI_KEY_STORAGE, document.getElementById('openai-key-input').value.trim());
-        localStorage.setItem(OPENAI_MODEL_STORAGE, document.getElementById('openai-model-input').value.trim() || 'gpt-6-luna');
+        localStorage.setItem(OPENAI_MODEL_STORAGE, document.getElementById('openai-model-input').value.trim() || 'gpt-4o-mini');
       } catch (e) {}
       document.getElementById('api-modal').classList.add('hidden');
       showToast('API баптауы сақталды — енді кез келген тақырып жазып көр!');
@@ -7624,6 +7861,23 @@
       }
       if (isTyping) return;
       if (e.code === 'Space') { e.preventDefault(); document.getElementById('btn-play-toggle')?.click(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const delta = e.key === 'ArrowRight' ? 1 : -1;
+        playback.elapsed = Math.min(totalDur(), Math.max(0, playback.elapsed + delta));
+        let acc = 0, found = 0;
+        for (let i = 0; i < project.scenes.length; i++) {
+          const d = Number(project.scenes[i]?.dur) || 4;
+          if (playback.elapsed < acc + d || i === project.scenes.length - 1) { found = i; break; }
+          acc += d;
+        }
+        if (found !== activeIdx) { activeIdx = found; renderEditorAll(); } else { updateScrubber(); }
+      }
+      else if (e.key === 'Delete' || e.key === 'Backspace') {
+        const anyModal = ['confirm-modal', 'help-modal', 'templates-modal', 'auth-modal', 'channel-modal', 'saved-modal', 'api-modal', 'scene-zoom-modal']
+          .some((mid) => { const el = document.getElementById(mid); return el && !el.classList.contains('hidden'); });
+        if (!anyModal) { e.preventDefault(); document.getElementById('btn-delete-scene')?.click(); }
+      }
       else if (e.key.toLowerCase() === 's') { e.preventDefault(); splitActiveScene(activeIdx); }
       else if (e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateActiveScene(activeIdx); }
     });
@@ -7667,7 +7921,7 @@
       applyColorFilter();
       document.getElementById('btn-letterbox-toggle').classList.toggle('active', letterbox);
       saveCurrentProjectToStore(true);
-      showToast(letterbox ? 'Кино жолақтары (2.35:1) қосылды 🎬' : 'Кино жолақтары өшірілді');
+      showToast(letterbox ? 'Кино жолақтары (2.35:1) қосылды' : 'Кино жолақтары өшірілді');
     });
 
     document.querySelectorAll('[data-scene-speed]').forEach((btn) => btn.addEventListener('click', () => {
@@ -7960,224 +8214,138 @@
     // Action-Matched Single & Multi-Cursor AI Orchestrator
     // Every AI action physically moves a dedicated named cursor to the EXACT tool/control being changed.
     // Multiple requested actions spawn multiple parallel cursors working simultaneously!
-    async function moveCursorTo(cursorIdx, roleLabel, el, offsetX = 0.5, offsetY = 0.5, dur = 500) {
-      const cursor = swarmNodes[cursorIdx % swarmNodes.length];
-      if (!cursor || !el) return;
-      const tag = cursor.querySelector('.cursor-tag');
-      if (tag) tag.textContent = roleLabel;
-      const rect = el.getBoundingClientRect();
-      if (!rect.width && !rect.height) return;
-      const x = rect.left + rect.width * offsetX;
-      const y = rect.top + rect.height * offsetY;
-      if (!cursor.classList.contains('visible')) {
-        cursor.style.transition = 'none';
-        cursor.style.transform = `translate3d(${window.innerWidth * (0.25 + cursorIdx * 0.2)}px, ${window.innerHeight + 36}px, 0) scale(0.9)`;
-        cursor.classList.add('visible');
-        void cursor.offsetWidth;
-      }
-      cursor.style.transition = `transform ${dur}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease`;
-      cursor.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1)`;
-      await new Promise((r) => setTimeout(r, dur + 70));
-      spawnClickRipple(x, y);
-    }
-
-    function hideCursor(cursorIdx) {
-      const cursor = swarmNodes[cursorIdx % swarmNodes.length];
-      if (!cursor) return;
-      cursor.classList.remove('visible');
-      cursor.style.transform = `translate3d(${window.innerWidth * 0.5}px, ${window.innerHeight + 60}px, 0) scale(0.8)`;
-    }
-
-    function appendEditorChat(role, msg, tags) {
+    function appendEditorChat(role, msg) {
       const feed = document.getElementById('ed-ai-feed');
       if (!feed || !msg) return;
       feed.classList.remove('hidden');
       const el = document.createElement('div');
       el.className = role === 'user' ? 'ed-ai-msg-user' : 'ed-ai-msg-bot';
-      if (role === 'bot' && Array.isArray(tags) && tags.length) {
-        el.innerHTML = `<div>${escapeHtml(msg)}</div><div class="ed-ai-tags">${tags.map((t) => `<span class="ed-ai-tag">${escapeHtml(t)}</span>`).join('')}</div>`;
-      } else {
-        el.textContent = msg;
-      }
+      el.textContent = msg;
       feed.appendChild(el);
       feed.scrollTop = feed.scrollHeight;
     }
 
-    function showEditorAIReply(msg, tags) {
-      appendEditorChat('bot', msg, tags);
+    function showEditorAIReply(msg) {
+      appendEditorChat('bot', msg);
     }
 
     async function runEditorAIActions(actions, replyText) {
-      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const result = { frameAttempted: false, frameOk: false };
       const sc = project.scenes[activeIdx];
       ensureOverlayProps(sc);
       if (replyText) showEditorAIReply(replyText);
 
-      const tasks = [];
-
-      // 1. AUDIO / SOUND / RHYTHM CURSOR (cursor 0)
+      // 1. AUDIO / SOUND / RHYTHM
       if (actions.audio) {
-        tasks.push((async () => {
-          await moveCursorTo(0, 'Дыбыс · ИИ', document.getElementById('tool-music'), 0.5, 0.5, 480);
-          setEditorRightMode('audio');
-          await sleep(180);
-          const targetMood = actions.audio.mood || (/авто/i.test(project.title) ? 'Фонк' : (/ғылым|ми|кофе|факт|it/i.test(project.title) ? 'Лоу-фай' : 'Кино'));
-          const moodBtn = document.querySelector(`[data-ed-mood="${targetMood}"]`);
-          if (moodBtn) {
-            await moveCursorTo(0, 'Дыбыс · ИИ', moodBtn, 0.5, 0.5, 420);
-            project.audioMood = targetMood;
-            document.querySelectorAll('[data-ed-mood]').forEach((x) => x.classList.toggle('active', x === moodBtn));
-          }
-          if (actions.audio.dur) {
-            const durSlider = document.getElementById('scene-dur-range');
-            await moveCursorTo(0, 'Дыбыс · ИИ', durSlider, Math.min(0.9, Math.max(0.1, actions.audio.dur / 20)), 0.5, 420);
-            sc.dur = actions.audio.dur;
-            document.getElementById('scene-dur-range').value = sc.dur;
-            document.getElementById('scene-dur-val').textContent = `${sc.dur}с`;
-            renderEditorAll();
-          }
-          if (actions.audio.autoPace) {
-            await moveCursorTo(0, 'Дыбыс · ИИ', document.getElementById('btn-audio-autopace'), 0.5, 0.5, 400);
-            project.scenes.forEach((s) => { s.dur = Math.max(3, Math.round((s.text || '').split(/\s+/).length / 2.3)); });
-            renderEditorAll();
-          }
-          await sleep(420);
-          hideCursor(0);
-        })());
+        setEditorRightMode('audio');
+        const targetMood = actions.audio.mood || (/авто/i.test(project.title) ? 'Фонк' : (/ғылым|ми|кофе|факт|it/i.test(project.title) ? 'Лоу-фай' : 'Кино'));
+        const moodBtn = document.querySelector(`[data-ed-mood="${targetMood}"]`);
+        if (moodBtn) {
+          project.audioMood = targetMood;
+          document.querySelectorAll('[data-ed-mood]').forEach((x) => x.classList.toggle('active', x === moodBtn));
+        }
+        if (actions.audio.dur) {
+          sc.dur = actions.audio.dur;
+          document.getElementById('scene-dur-range').value = sc.dur;
+          document.getElementById('scene-dur-val').textContent = `${sc.dur}с`;
+          renderEditorAll();
+        }
+        if (actions.audio.autoPace) {
+          project.scenes.forEach((s) => { s.dur = Math.max(3, Math.round((s.text || '').split(/\s+/).length / 2.3)); });
+          renderEditorAll();
+        }
       }
 
-      // 2. COLOR / LIGHT CURSOR (cursor 1)
+      // 2. COLOR / LIGHT
       if (actions.color) {
-        tasks.push((async () => {
-          await sleep(actions.audio ? 140 : 0);
-          await moveCursorTo(1, 'Түс · ИИ', document.getElementById('tool-color'), 0.5, 0.5, 500);
-          if (!actions.audio) setEditorRightMode('color');
-          await sleep(180);
-          const targetLut = actions.color.lut !== undefined ? actions.color.lut : 1;
-          const lutBtn = document.querySelector(`[data-lut-pick="${targetLut}"]`) || document.getElementById('pill-lut');
-          await moveCursorTo(1, 'Түс · ИИ', lutBtn, 0.5, 0.5, 440);
-          lutIdx = targetLut;
-          document.querySelectorAll('[data-lut-pick]').forEach((x) => x.classList.toggle('active', Number(x.dataset.lutPick) === lutIdx));
-          if (actions.color.brightness) { bgBrightness = actions.color.brightness; }
-          if (actions.color.contrast) { bgContrast = actions.color.contrast; }
-          if (actions.color.saturation !== undefined && actions.color.saturation !== null) { bgSaturation = actions.color.saturation; }
-          if (actions.color.vignette !== undefined && actions.color.vignette !== null) { vignette = actions.color.vignette; }
-          if (actions.color.grain !== undefined && actions.color.grain !== null) { filmGrain = actions.color.grain; }
-          if (actions.color.letterbox !== undefined) { letterbox = Boolean(actions.color.letterbox); }
-          renderEditorAll();
-          await sleep(420);
-          hideCursor(1);
-        })());
+        if (!actions.audio) setEditorRightMode('color');
+        const targetLut = actions.color.lut !== undefined ? actions.color.lut : 1;
+        lutIdx = targetLut;
+        document.querySelectorAll('[data-lut-pick]').forEach((x) => x.classList.toggle('active', Number(x.dataset.lutPick) === lutIdx));
+        if (actions.color.brightness) { bgBrightness = actions.color.brightness; }
+        if (actions.color.contrast) { bgContrast = actions.color.contrast; }
+        if (actions.color.saturation !== undefined && actions.color.saturation !== null) { bgSaturation = actions.color.saturation; }
+        if (actions.color.vignette !== undefined && actions.color.vignette !== null) { vignette = actions.color.vignette; }
+        if (actions.color.grain !== undefined && actions.color.grain !== null) { filmGrain = actions.color.grain; }
+        if (actions.color.letterbox !== undefined) { letterbox = Boolean(actions.color.letterbox); }
+        renderEditorAll();
       }
 
-      // 3. TEXT / DESIGNER CURSOR (cursor 2) — supports clear/remove on 1, specific scene, or ALL scenes!
+      // 3. TEXT / OVERLAY
       if (actions.text) {
-        tasks.push((async () => {
-          await sleep((actions.audio || actions.color) ? 220 : 0);
-          await moveCursorTo(2, 'Дизайнер · ИИ', document.getElementById('tool-text'), 0.5, 0.5, 480);
-          if (!actions.audio && !actions.color) setEditorRightMode('text');
-          await sleep(160);
-          const targets = actions.text.all
-            ? project.scenes
-            : (actions.text.sceneIndex && project.scenes[actions.text.sceneIndex - 1]
-                ? [project.scenes[actions.text.sceneIndex - 1]]
-                : [sc]);
-          const inp = document.getElementById('overlay-text-input');
-          if (inp && !document.getElementById('panel-mode-text').classList.contains('hidden')) {
-            await moveCursorTo(2, 'Дизайнер · ИИ', inp, 0.4, 0.5, 380);
+        if (!actions.audio && !actions.color) setEditorRightMode('text');
+        const targets = actions.text.all
+          ? project.scenes
+          : (actions.text.sceneIndex && project.scenes[actions.text.sceneIndex - 1]
+              ? [project.scenes[actions.text.sceneIndex - 1]]
+              : [sc]);
+        targets.forEach((tSc) => {
+          ensureOverlayProps(tSc);
+          if (actions.text.clear) tSc.overlayText = '';
+          else if (actions.text.content) tSc.overlayText = actions.text.content;
+          if (actions.text.style) tSc.overlayStyle = actions.text.style;
+          if (actions.text.size) tSc.overlaySize = actions.text.size;
+          if (actions.text.opacity) tSc.overlayOpacity = actions.text.opacity;
+          if (actions.text.pos) {
+            tSc.overlayPos = actions.text.pos;
+            tSc.overlayX = 50;
+            tSc.overlayY = actions.text.pos === 'top' ? 18 : (actions.text.pos === 'bottom' ? 62 : 44);
           }
-          targets.forEach((tSc) => {
-            ensureOverlayProps(tSc);
-            if (actions.text.clear) tSc.overlayText = '';
-            else if (actions.text.content) tSc.overlayText = actions.text.content;
-            if (actions.text.style) tSc.overlayStyle = actions.text.style;
-            if (actions.text.size) tSc.overlaySize = actions.text.size;
-            if (actions.text.opacity) tSc.overlayOpacity = actions.text.opacity;
-            if (actions.text.pos) {
-              tSc.overlayPos = actions.text.pos;
-              tSc.overlayX = 50;
-              tSc.overlayY = actions.text.pos === 'top' ? 18 : (actions.text.pos === 'bottom' ? 76 : 44);
-            }
-          });
-          syncTextLayerUI();
-          const canvasEl = document.getElementById('canvas-text-layer');
-          if (canvasEl && !canvasEl.classList.contains('hidden')) {
-            await moveCursorTo(2, 'Дизайнер · ИИ', canvasEl, 0.5, 0.5, 440);
-          }
-          await sleep(380);
-          hideCursor(2);
-        })());
+        });
+        syncTextLayerUI();
       }
 
-      // 4. SUBTITLES CURSOR (cursor 3)
+      // 4. SUBTITLES
       if (actions.subtitles) {
-        tasks.push((async () => {
-          await moveCursorTo(3, 'Субтитр · ИИ', document.getElementById('tool-subtitles'), 0.5, 0.5, 480);
-          setEditorRightMode('subtitles');
-          await sleep(180);
-          await moveCursorTo(3, 'Субтитр · ИИ', document.getElementById('btn-sub-toggle'), 0.5, 0.5, 420);
-          showSubtitles = actions.subtitles.on !== undefined ? actions.subtitles.on : !showSubtitles;
-          if (actions.subtitles.style) subStyle = actions.subtitles.style;
-          const tBtn = document.getElementById('btn-sub-toggle');
-          tBtn.textContent = showSubtitles ? 'Қосулы' : 'Өшірулі';
-          tBtn.classList.toggle('active', showSubtitles);
-          renderEditorAll();
-          await sleep(400);
-          hideCursor(3);
-        })());
+        setEditorRightMode('subtitles');
+        showSubtitles = actions.subtitles.on !== undefined ? actions.subtitles.on : !showSubtitles;
+        if (actions.subtitles.style) subStyle = actions.subtitles.style;
+        const tBtn = document.getElementById('btn-sub-toggle');
+        tBtn.textContent = showSubtitles ? 'Қосулы' : 'Өшірулі';
+        tBtn.classList.toggle('active', showSubtitles);
+        renderEditorAll();
       }
 
-      // 5. VISUAL / FRAME PICKER CURSOR (cursor 4)
+      // 5. VISUAL / FRAME PICKER
       if (actions.frame) {
         if (actions.frame.type) {
           edMediaType = actions.frame.type;
           document.querySelectorAll('[data-ed-mtype]').forEach((x) => x.classList.toggle('active', x.dataset.edMtype === edMediaType));
         }
-        tasks.push((async () => {
-          await moveCursorTo(4, 'Кадр · ИИ', document.getElementById('btn-toggle-wing'), 0.5, 0.5, 480);
-          document.getElementById('assistant-dock').classList.add('wing-open');
-          await sleep(220);
-          const q = actions.frame.query || project.title;
-          const wingInp = document.getElementById('wing-search-input');
-          if (wingInp) {
-            await moveCursorTo(4, 'Кадр · ИИ', wingInp, 0.4, 0.5, 400);
-            wingInp.value = q;
+        document.getElementById('assistant-dock').classList.add('wing-open');
+        const q = actions.frame.query || project.title;
+        const wingInp = document.getElementById('wing-search-input');
+        if (wingInp) wingInp.value = q;
+        const pxRes = await searchPixabay(q);
+        result.frameAttempted = true;
+        result.frameOk = Boolean(pxRes?.ok && pxRes.count > 0);
+        if (Array.isArray(pixabayResults) && pixabayResults.length) {
+          if (actions.frame.all) {
+            project.scenes.forEach((sItem, idx) => { sItem.media = { ...pixabayResults[idx % pixabayResults.length] }; });
+            renderEditorAll();
+          } else if (actions.frame.sceneIndex && project.scenes[actions.frame.sceneIndex - 1]) {
+            project.scenes[actions.frame.sceneIndex - 1].media = { ...pixabayResults[0] };
+            renderEditorAll();
+          } else {
+            project.scenes[activeIdx].media = { ...pixabayResults[0] };
+            renderEditorAll();
           }
-          await searchPixabay(q);
-          if (Array.isArray(pixabayResults) && pixabayResults.length) {
-            if (actions.frame.all) {
-              project.scenes.forEach((sItem, idx) => { sItem.media = { ...pixabayResults[idx % pixabayResults.length] }; });
-              renderEditorAll();
-            } else if (actions.frame.sceneIndex && project.scenes[actions.frame.sceneIndex - 1]) {
-              project.scenes[actions.frame.sceneIndex - 1].media = { ...pixabayResults[0] };
-              renderEditorAll();
-            } else {
-              project.scenes[activeIdx].media = { ...pixabayResults[0] };
-              renderEditorAll();
-            }
-          }
-          await sleep(420);
-          hideCursor(4);
-        })());
+        }
       }
 
-      // 5.5 ANIMATION CURSOR (cursor 5)
+      // 5.5 ANIMATION
       if (actions.animation) {
-        tasks.push((async () => {
-          await sleep(160);
-          await moveCursorTo(5, 'Анимация · ИИ', document.getElementById('tool-anim'), 0.5, 0.5, 480);
-          setEditorRightMode('anim');
-          await sleep(220);
-          applyAnimationConfigToScenes(actions.animation, activeIdx);
-          renderEditorAll();
-          triggerSceneAnimations(true);
-          await sleep(520);
-          hideCursor(5);
-        })());
+        setEditorRightMode('anim');
+        applyAnimationConfigToScenes(actions.animation, activeIdx);
+        renderEditorAll();
+        triggerSceneAnimations(true);
       }
 
       // 6. FULL STUDIO CONTROL ACTIONS (format, sky, scenes, playback, export, navigation)
-      if (actions.audio?.allDur) {
+      if (actions.audio?.targetTotalDur) {
+        fitScenesToTargetDuration(project.scenes, actions.audio.targetTotalDur);
+        renderEditorAll();
+      } else if (actions.audio?.allDur) {
         project.scenes.forEach((s) => { s.dur = actions.audio.allDur; });
         renderEditorAll();
       }
@@ -8219,8 +8387,8 @@
         else if (st.export === 'srt') { exportSrt(); }
       }
 
-      await Promise.all(tasks);
       saveCurrentProjectToStore(true);
+      return result;
     }
 
     async function askNativeStudioAgent(userCmd) {
@@ -8266,14 +8434,27 @@
         const recMood = /фонк|phonk/.test(low) ? 'Фонк'
           : (/лоу|lofi|тыныш|ғылым|ми|кофе|факт/.test(low + ' ' + project.title.toLowerCase()) ? 'Лоу-фай'
           : (/динамика|жылдам|тез/.test(low) ? 'Динамика' : 'Кино'));
-        const secMatch = low.match(/(\d+)\s*(с|сек|s)/);
-        actions.audio = {
-          mood: /звук|дыбыс|музыка|аудио|фонк|лоу|lofi|динамика/.test(low) ? recMood : null,
-          dur: secMatch && !isAll ? Math.max(2, Math.min(20, Number(secMatch[1]))) : null,
-          allDur: secMatch && isAll ? Math.max(2, Math.min(20, Number(secMatch[1]))) : null,
-          autoPace: /тайминг|ырғақ|ыргак|қысқарт|кыскарт/.test(low)
-        };
-        notes.push(actions.audio.mood ? `«${recMood}» дыбыс стилін орнаттым` : 'Сахна уақытын реттедім');
+        const secMatch = low.match(/(\d+)\s*(с|сек|секунд\p{L}*|s(?![\p{L}\p{N}]))/iu);
+        const wantsWholeVideoDur = Boolean(secMatch) && !/(сахна|кадр)/i.test(low) && (isAll || /(ролик|видео|reels|рилс|shorts|жалпы|бүкіл)/i.test(low));
+        if (wantsWholeVideoDur) {
+          const targetTotalDur = Math.max(8, Math.min(180, Number(secMatch[1])));
+          actions.audio = {
+            mood: /звук|дыбыс|музыка|аудио|фонк|лоу|lofi|динамика/.test(low) ? recMood : null,
+            dur: null,
+            allDur: null,
+            targetTotalDur,
+            autoPace: false
+          };
+          notes.push(actions.audio.mood ? `«${recMood}» дыбыс стилін орнаттым` : `Ролик ұзақтығын ${targetTotalDur}с етіп реттедім`);
+        } else {
+          actions.audio = {
+            mood: /звук|дыбыс|музыка|аудио|фонк|лоу|lofi|динамика/.test(low) ? recMood : null,
+            dur: secMatch && !isAll ? Math.max(2, Math.min(20, Number(secMatch[1]))) : null,
+            allDur: secMatch && isAll ? Math.max(2, Math.min(20, Number(secMatch[1]))) : null,
+            autoPace: /тайминг|ырғақ|ыргак|қысқарт|кыскарт/.test(low)
+          };
+          notes.push(actions.audio.mood ? `«${recMood}» дыбыс стилін орнаттым` : 'Сахна уақытын реттедім');
+        }
       }
 
       if (/түс|тус|цвет|жарық|жарык|кино|неон|жылы|қараңғы|карангы|ашық|ашык|фильтр|lut|контраст|виньет|vignette|дән|дан|grain|шум|жолақ|жолак|letterbox|қанық|канык|saturat/.test(low)) {
@@ -8446,6 +8627,11 @@
           states[idx].status = status;
           renderSteps();
         },
+        setStepTitle(idx, title) {
+          if (!states[idx] || !title) return;
+          states[idx].title = title;
+          renderSteps();
+        },
         renderResearchBox(research) {
           if (!research) return;
           const body = card.querySelector('.ai-agent-body');
@@ -8453,11 +8639,11 @@
           const box = document.createElement('div');
           box.className = 'ai-research-box';
           const srcHtml = (research.sources || []).slice(0, 3).map((s) =>
-            `<a class="ai-source-chip" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">🔗 ${escapeHtml(s.title)}</a>`
+            `<a class="ai-source-chip" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a>`
           ).join('');
           box.innerHTML = `
             <div class="ai-research-title">
-              <span>🔍 Deep Search нәтижесі</span>
+              <span>Deep Search нәтижесі</span>
               <span class="mono">${(research.facts || []).length} факт · ${(research.sources || []).length} дереккөз</span>
             </div>
             ${research.facts?.length ? `<div style="color:#e5e7eb;line-height:1.38;">• ${escapeHtml(research.facts[0].slice(0, 145))}${research.facts[0].length > 145 ? '…' : ''}</div>` : ''}
@@ -8514,19 +8700,20 @@
             summaryEl.classList.remove('hidden');
           }
           if (showWatchReady) {
+            const alreadyInEditor = !document.getElementById('editor-view')?.classList.contains('hidden');
             const actRow = document.createElement('div');
             actRow.className = 'ai-ready-actions';
-            actRow.innerHTML = `
-              <button type="button" class="ai-ready-btn primary" data-ai-watch>▶ Көру (Превью)</button>
-              <button type="button" class="ai-ready-btn" data-ai-open-ed>🎬 Редактор</button>
-            `;
+            actRow.innerHTML = alreadyInEditor
+              ? `<button type="button" class="ai-ready-btn primary" style="white-space:nowrap;" data-ai-watch>▶ Ойнату</button>`
+              : `<button type="button" class="ai-ready-btn primary" style="white-space:nowrap;" data-ai-watch>▶ Көру (Превью)</button>
+                 <button type="button" class="ai-ready-btn" data-ai-open-ed>Редактор</button>`;
             actRow.querySelector('[data-ai-watch]').addEventListener('click', () => {
-              openEditorMode();
+              if (!alreadyInEditor) openEditorMode();
               setTimeout(() => {
                 if (!playback.playing) document.getElementById('btn-play-toggle')?.click();
-              }, 260);
+              }, alreadyInEditor ? 40 : 260);
             });
-            actRow.querySelector('[data-ai-open-ed]').addEventListener('click', () => openEditorMode());
+            actRow.querySelector('[data-ai-open-ed]')?.addEventListener('click', () => openEditorMode());
             card.querySelector('.ai-agent-body')?.appendChild(actRow);
           }
           if (containerEl) containerEl.scrollTop = containerEl.scrollHeight;
@@ -8551,10 +8738,11 @@
           if (!sr.ok) continue;
           const sj = await sr.json();
           if (sj?.extract) {
+            const cleanTxt = (v) => String(v || '').replace(/\u0301/g, '').trim();
             results.push({
-              title: sj.title || item.title,
+              title: cleanTxt(sj.title || item.title),
               url: sj?.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(item.title)}`,
-              extract: String(sj.extract).trim()
+              extract: cleanTxt(sj.extract)
             });
           }
         } catch (e) {}
@@ -8569,15 +8757,18 @@
         .replace(/\s+/g, ' ')
         .trim();
       const query = clean || String(rawTopic || '').trim().slice(0, 60);
-      const hasKz = /[әіңғүұқөһ]/i.test(query);
-      const langs = hasKz ? ['kk', 'ru', 'en'] : ['ru', 'en'];
+      const isKzPrompt = /[әіңғүұқөһ]|(туралы|жайлы|жөнінде|қазақ|алматы|астана|таулары|күн|өнімді|ролик|сахна|бейне)/i.test(String(rawTopic || ''));
+      const langs = isKzPrompt ? ['kk'] : ['ru', 'en'];
+      const tokens = query.toLowerCase().split(/\s+/).filter((t) => t.length >= 4).map((t) => t.slice(0, 4));
       const sources = [];
 
       for (const lang of langs) {
         try {
           const found = await fetchWikiResearch(lang, query);
           found.forEach((f) => {
-            if (!sources.some((x) => x.title === f.title)) sources.push(f);
+            const hay = `${f.title} ${f.extract.slice(0, 240)}`.toLowerCase();
+            const isRel = !tokens.length || tokens.some((tok) => hay.includes(tok));
+            if (isRel && !sources.some((x) => x.title === f.title)) sources.push(f);
           });
           if (sources.length >= 2) break;
         } catch (e) {}
@@ -8601,12 +8792,13 @@
       if (!facts.length) return base;
 
       const topicTitle = base.title || research.query || 'Жаңа видео';
+      const targetSec = extractTargetTotalDuration(rawText);
       const visBase = mapVisualQueryLocal(research.query || topicTitle) || 'science cosmos cinema';
       const scenes = [
         {
           stage: 'Басы (Хук)',
           dur: 3,
-          text: `${topicTitle} — көпшілік біле бермейтін нақты деректерді қазір 20 секундта ашамыз!`,
+          text: `${topicTitle} — көпшілік біле бермейтін нақты деректерді қазір ${targetSec || 20} секундта ашамыз!`,
           overlayText: deriveShortHookFromText(topicTitle, 'НАҚТЫ ФАКТ'),
           visualQuery: visBase,
           frameIdx: 1
@@ -8647,10 +8839,12 @@
         stage: 'Қорытынды (CTA)',
         dur: 4,
         text: `Осы тақырыптағы ең қызық дерек осы! Пікірде өз ойыңды жаз да, роликті сақтап ал!`,
-        overlayText: 'САҚТАП АЛ! ✨',
+        overlayText: 'САҚТАП АЛ!',
         visualQuery: visBase,
         frameIdx: 0
       });
+
+      if (targetSec) fitScenesToTargetDuration(scenes, targetSec);
 
       return {
         ...base,
@@ -8738,7 +8932,7 @@
             sc.overlayText = hookTxt;
             sc.overlayStyle = idx === 0 ? 'lime' : (idx === scenes.length - 1 ? 'glass' : 'box');
             sc.overlayPos = idx === 0 ? 'center' : 'bottom';
-            sc.overlayY = sc.overlayPos === 'center' ? 44 : 74;
+            sc.overlayY = sc.overlayPos === 'center' ? 44 : 62;
           });
           actionsDone.push(`Экран жазуы: «${hookTxt}»`);
         }
@@ -8911,8 +9105,8 @@
         } catch (e) {}
         renderEditorAll();
         saveCurrentProjectToStore(true);
-        const serverNote = aiErr ? ' (Серверлік GPT-6-Luna проксиі деплойдан кейін қосылады — әзірше кірістірілген логикамен жиналды)' : '';
-        showEditorAIReply(`«${project.title}» тақырыбына жаңа сценарий, экран тексті және ${project.audioMood} ырғағы құрастырылды!${serverNote}`, ['✦ Сценарий', `♫ ${project.audioMood}`, 'T Текст']);
+        const serverNote = aiErr ? ' (Серверлік AI проксиі деплойдан кейін қосылады — әзірше кірістірілген логикамен жиналды)' : '';
+        showEditorAIReply(`«${project.title}» тақырыбына жаңа сценарий, экран тексті және ${project.audioMood} ырғағы құрастырылды!${serverNote}`);
         triggerSwarm(`«${project.title}» дайын`);
         return;
       }
@@ -8929,15 +9123,17 @@
       }
 
       if (actions && Object.keys(actions).length > 0) {
-        const actionTags = [];
-        if (actions.text) actionTags.push(actions.text.clear ? 'T Тазаланды' : 'T Текст');
-        if (actions.audio) actionTags.push('♫ ' + (actions.audio.mood || 'Уақыт'));
-        if (actions.color) actionTags.push('✦ Түс');
-        if (actions.subtitles) actionTags.push('CC Субтитр');
-        if (actions.frame) actionTags.push('▣ Кадр');
-        if (actions.studio) actionTags.push('⚙ Студия');
-        showEditorAIReply(replyText || 'Орындадым!', actionTags);
-        await runEditorAIActions(actions, null);
+        const actRes = await runEditorAIActions(actions, null);
+        let finalEdReply = replyText || 'Орындадым!';
+        if (actRes?.frameAttempted && !actRes.frameOk) {
+          const fallbackMsg = `«${actions.frame?.query || project.title}» бойынша сыртқы медиа сервері қолжетімсіз (жергілікті кадрлар сақталды)`;
+          if (/кадрларын (аштым|іздеп жатырмын)/.test(finalEdReply)) {
+            finalEdReply = finalEdReply.replace(/«[^»]+»\s*(?:видео\s*)?кадрларын (?:аштым|іздеп жатырмын)/g, fallbackMsg);
+          } else {
+            finalEdReply = `${finalEdReply} · ${fallbackMsg}`;
+          }
+        }
+        showEditorAIReply(finalEdReply);
       } else {
         showEditorAIReply(replyText || 'Мынадай командаларды түсінемін: «видеоны ASUS ROG туралы істе», «бүкілінің текстін алып таста», «кино түсін қойып, фонк қос», «2-сахнаға өт», «mp4 жүкте».');
       }
@@ -9013,6 +9209,9 @@
       }
       if (pw.length < 6) {
         return 'Құпиясөз кемінде 6 таңбадан тұруы керек.';
+      }
+      if (!pw.trim()) {
+        return 'Құпиясөз тек бос орындардан тұрмауы керек.';
       }
       if (mode === 'register' && pw !== String(confirm || '')) {
         return 'Құпиясөздер сәйкес келмейді!';
@@ -9265,8 +9464,8 @@
         scenes: [
           { stage: 'Хук (0-3с)', dur: 3, overlayText: 'ТҮНГІ ҚАЛА · 300 КМ/САҒ', overlayStyle: 'lime', overlayPos: 'center', text: 'Түнгі жаңбыр мен неон шамы — нағыз автокөлік эдиті осы кадрдан басталады.', visualQuery: 'night sports car neon', frameIdx: 3 },
           { stage: 'Деталь', dur: 4, overlayText: 'ТУРБО · ФАРАЛАР', overlayStyle: 'lime', overlayPos: 'bottom', text: 'Төменгі ракурстан фара, диск және түтін деталын жылдам ауысыммен көрсетіңіз.', visualQuery: 'car headlights night rain', frameIdx: 2 },
-          { stage: 'Дроп (Бит)', dur: 5, overlayText: 'ТОҚТАМА ⚡', overlayStyle: 'box', overlayPos: 'center', text: 'Музыка дропқа түскен сәтте дрифт пен жылдамдық сезімін беретін кең кадрды қосыңыз.', visualQuery: 'drift car street night', frameIdx: 3 },
-          { stage: 'Финал', dur: 4, overlayText: 'САҚТАП АЛ 🏁', overlayStyle: 'glass', overlayPos: 'bottom', text: 'Осы эдит стилін келесі ролигіңе қолдан да, пікірге қай көлікті түсірейік жаз!', visualQuery: 'luxury car city skyline', frameIdx: 0 }
+          { stage: 'Дроп (Бит)', dur: 5, overlayText: 'ТОҚТАМА', overlayStyle: 'box', overlayPos: 'center', text: 'Музыка дропқа түскен сәтте дрифт пен жылдамдық сезімін беретін кең кадрды қосыңыз.', visualQuery: 'drift car street night', frameIdx: 3 },
+          { stage: 'Финал', dur: 4, overlayText: 'САҚТАП АЛ', overlayStyle: 'glass', overlayPos: 'bottom', text: 'Осы эдит стилін келесі ролигіңе қолдан да, пікірге қай көлікті түсірейік жаз!', visualQuery: 'luxury car city skyline', frameIdx: 0 }
         ]
       },
       {
@@ -9350,7 +9549,7 @@
           { stage: 'Сұрақ-хук', dur: 3, overlayText: '99% АДАМ МҰНЫ БІЛМЕЙДІ 🤯', overlayStyle: 'lime', overlayPos: 'top', text: 'Адам миы секундына қанша ақпарат өңдейтінін білесіз бе? Жауабы сізді таңғалдырады!', visualQuery: 'space galaxy nebula stars', frameIdx: 3 },
           { stage: 'Факт', dur: 5, overlayText: '11 МИЛЛИОН БИТ / СЕК', overlayStyle: 'glass', overlayPos: 'center', text: 'Ғалымдардың есебінше, миымыз секундына 11 миллион бит сигнал қабылдайды, бірақ сана тек 50 битін ғана сезеді.', visualQuery: 'abstract brain neural network', frameIdx: 4 },
           { stage: 'Мысал', dur: 5, overlayText: 'ҚАЛАЙ ЖҰМЫС ІСТЕЙДІ?', overlayStyle: 'box', overlayPos: 'bottom', text: 'Сондықтан үйреншікті әрекеттерді автоматты орындап, басты назарды тек жаңа нәрсеге бұрамыз.', visualQuery: 'science laboratory light', frameIdx: 5 },
-          { stage: 'Түйін', dur: 4, overlayText: 'КҮН САЙЫН 1 ЖАҢА ФАКТ ✨', overlayStyle: 'lime', overlayPos: 'bottom', text: 'Осындай қызықты ғылыми фактілер үшін сақтап ал да, досыңмен бөліс!', visualQuery: 'earth from space night', frameIdx: 0 }
+          { stage: 'Түйін', dur: 4, overlayText: 'КҮН САЙЫН 1 ЖАҢА ФАКТ', overlayStyle: 'lime', overlayPos: 'bottom', text: 'Осындай қызықты ғылыми фактілер үшін сақтап ал да, досыңмен бөліс!', visualQuery: 'earth from space night', frameIdx: 0 }
         ]
       },
       {
@@ -9368,10 +9567,10 @@
         showSubtitles: true,
         searchQuery: 'morning coffee aesthetic sunlight',
         scenes: [
-          { stage: 'Таңғы сәт', dur: 4, overlayText: '06:30 · ЖАҢА КҮН ☀️', overlayStyle: 'glass', overlayPos: 'top', text: 'Күніңді қалай бастасаң, нәтижең де солай болады — міне менің 3 таңғы әдетім.', visualQuery: 'morning coffee window sunlight', frameIdx: 1 },
+          { stage: 'Таңғы сәт', dur: 4, overlayText: '06:30 · ЖАҢА КҮН', overlayStyle: 'glass', overlayPos: 'top', text: 'Күніңді қалай бастасаң, нәтижең де солай болады — міне менің 3 таңғы әдетім.', visualQuery: 'morning coffee window sunlight', frameIdx: 1 },
           { stage: '1-әдет', dur: 5, overlayText: '1. ТЕЛЕФОНСЫЗ 30 МИНУТ', overlayStyle: 'white', overlayPos: 'bottom', text: 'Оянған соң алғашқы жарты сағатта әлеуметтік желіге кірмей, таза ауа мен судан баста.', visualQuery: 'sunrise balcony peaceful', frameIdx: 0 },
           { stage: '2-әдет', dur: 5, overlayText: '2. БАСТЫ 3 МАҚСАТ', overlayStyle: 'glass', overlayPos: 'center', text: 'Күнделікке бүгін міндетті түрде бітіретін 3 нақты істі ғана жазып қой.', visualQuery: 'notebook writing desk coffee', frameIdx: 2 },
-          { stage: 'Қорытынды', dur: 4, overlayText: 'ЕРТЕҢНЕН БАСТА 💛', overlayStyle: 'glass', overlayPos: 'bottom', text: 'Осы қарапайым тәртіпті 7 күн сынап көр — айырмашылығын бірден байқайсың!', visualQuery: 'warm sunset city walk', frameIdx: 1 }
+          { stage: 'Қорытынды', dur: 4, overlayText: 'ЕРТЕҢНЕН БАСТА', overlayStyle: 'glass', overlayPos: 'bottom', text: 'Осы қарапайым тәртіпті 7 күн сынап көр — айырмашылығын бірден байқайсың!', visualQuery: 'warm sunset city walk', frameIdx: 1 }
         ]
       }
     ];
@@ -9404,7 +9603,7 @@
               <div class="tpl-desc">${escapeHtml(tpl.desc)}</div>
               <div class="tpl-scenes-preview">
                 <span class="tpl-scene-pill">♫ ${escapeHtml(tpl.audioMood)}</span>
-                <span class="tpl-scene-pill">🎨 ${escapeHtml(lutName)}</span>
+                <span class="tpl-scene-pill">${escapeHtml(lutName)}</span>
                 ${tpl.scenes.map((s) => `<span class="tpl-scene-pill">${escapeHtml(s.stage)}</span>`).join('')}
               </div>
               <div class="tpl-actions">
@@ -9498,11 +9697,44 @@
     // PRACTICE #8: CONFIRM DIALOG, HELP MODAL, STEPPER & LIVE VALIDATION
     // ============================================================
     let pendingConfirmAction = null;
+    function createBlankProject() {
+      pushHistorySnapshot();
+      project = {
+        id: 'proj-blank-' + Date.now(),
+        title: 'Жаңа жоба',
+        format: '9:16',
+        audioMood: 'Кино',
+        searchQuery: 'cinema studio',
+        scenes: [
+          { stage: 'Басы (Хук)', dur: 3, text: 'Көрерменді алғашқы секундтан тартатын кіріспе...', overlayText: 'БАСТЫ ТАҚЫРЫП', frameIdx: 0 },
+          { stage: 'Негізгі бөлім', dur: 5, text: 'Негізгі ой мен басты кадрларды осында жазыңыз...', overlayText: 'НЕГІЗГІ ОЙ', frameIdx: 1 },
+          { stage: 'Қорытынды', dur: 4, text: 'Сақтап ал да, пікірде өз ойыңды қалдыр!', overlayText: 'САҚТАП АЛ!', frameIdx: 2 }
+        ]
+      };
+      activeIdx = 0;
+      mainSelectedIdx = 0;
+      syncElapsed(0);
+      const chatLog = document.getElementById('left-chat-log');
+      if (chatLog) chatLog.innerHTML = '';
+      document.querySelector('.left-chat-col')?.classList.remove('has-chat');
+      renderMainStoryboardCard(null);
+      if (!document.getElementById('editor-view')?.classList.contains('hidden')) {
+        renderEditorAll();
+      }
+      saveCurrentProjectToStore(true);
+      document.getElementById('saved-modal')?.classList.add('hidden');
+      showToast('Жаңа бос жоба ашылды');
+    }
+    document.getElementById('btn-new-blank-proj')?.addEventListener('click', createBlankProject);
+
     function askConfirm(title, message, onConfirm) {
       document.getElementById('confirm-title').textContent = title || 'Әрекетті растау';
       document.getElementById('confirm-msg').textContent = message || 'Бұл әрекетті орындауға сенімдісіз бе?';
       pendingConfirmAction = onConfirm;
-      document.getElementById('confirm-modal').classList.remove('hidden');
+      const cm = document.getElementById('confirm-modal');
+      const inEditor = !document.getElementById('editor-view')?.classList.contains('hidden');
+      cm.classList.toggle('editor-dark', inEditor);
+      cm.classList.remove('hidden');
     }
     function closeConfirmModal() {
       pendingConfirmAction = null;
@@ -9600,9 +9832,11 @@
       document.getElementById('nle-left-tab-media')?.addEventListener('click', () => setNleLeftTab('media'));
       document.getElementById('btn-close-left-sheet')?.addEventListener('click', () => {
         document.getElementById('nle-left-pane')?.classList.remove('mob-sheet-open', 'tablet-open');
+        document.querySelectorAll('#nle-mobile-dock [data-mob-nle]').forEach((b) => b.classList.remove('active'));
       });
       document.getElementById('btn-close-right-sheet')?.addEventListener('click', () => {
         document.getElementById('nle-right-pane')?.classList.remove('mob-sheet-open');
+        document.querySelectorAll('#nle-mobile-dock [data-mob-nle]').forEach((b) => b.classList.remove('active'));
       });
 
       // 2. Multi-track Audio click & Timeline Zoom slider
@@ -9617,17 +9851,19 @@
       if (zoomRng) {
         zoomRng.addEventListener('input', (e) => {
           const z = Number(e.target.value) || 1;
-          const row = document.getElementById('clips-row');
-          if (row) row.style.minWidth = `${Math.round(z * 100)}%`;
+          const tlCanvas = document.getElementById('nle-tl-canvas');
+          if (tlCanvas) tlCanvas.style.minWidth = `${Math.round(z * 100)}%`;
         });
       }
 
-      // 2b. Millisecond-Smooth CapCut Scrubber Drag (Mouse + Touch)
+      // 2b. Millisecond-Smooth CapCut Scrubber Drag & Ruler Click-to-Seek (Mouse + Touch)
       const scrubTrack = document.getElementById('scrubber-track');
-      if (scrubTrack) {
+      const rulerRow = document.getElementById('ruler-row');
+      if (scrubTrack || rulerRow) {
         let scrubbing = false;
-        const seekAtClientX = (clientX) => {
-          const rect = scrubTrack.getBoundingClientRect();
+        const seekAtClientX = (clientX, fallbackEl) => {
+          const refEl = scrubTrack || fallbackEl;
+          const rect = refEl.getBoundingClientRect();
           const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / Math.max(1, rect.width)));
           const tot = Math.max(0.01, totalDur());
           playback.elapsed = ratio * tot;
@@ -9653,18 +9889,23 @@
             }
           }
         };
-        scrubTrack.addEventListener('pointerdown', (e) => {
-          scrubbing = true;
-          scrubTrack.setPointerCapture(e.pointerId);
-          seekAtClientX(e.clientX);
-          e.preventDefault();
-        });
-        scrubTrack.addEventListener('pointermove', (e) => {
-          if (!scrubbing) return;
-          seekAtClientX(e.clientX);
-        });
-        scrubTrack.addEventListener('pointerup', () => { scrubbing = false; });
-        scrubTrack.addEventListener('pointercancel', () => { scrubbing = false; });
+        const bindScrubSurface = (el) => {
+          if (!el) return;
+          el.addEventListener('pointerdown', (e) => {
+            scrubbing = true;
+            try { el.setPointerCapture(e.pointerId); } catch (_) {}
+            seekAtClientX(e.clientX, el);
+            e.preventDefault();
+          });
+          el.addEventListener('pointermove', (e) => {
+            if (!scrubbing) return;
+            seekAtClientX(e.clientX, el);
+          });
+          el.addEventListener('pointerup', () => { scrubbing = false; });
+          el.addEventListener('pointercancel', () => { scrubbing = false; });
+        };
+        bindScrubSurface(scrubTrack);
+        bindScrubSurface(rulerRow);
       }
 
       // 3. CapCut Mobile Bottom Dock
@@ -9745,7 +9986,7 @@
           rec.onstart = () => {
             listening = true;
             btn.classList.add('recording');
-            showToast('🎙 Тыңдап тұрмын... Қазақша немесе орысша айтыңыз');
+            showToast('Тыңдап тұрмын... Қазақша немесе орысша айтыңыз');
           };
           rec.onresult = (ev) => {
             let transcript = '';

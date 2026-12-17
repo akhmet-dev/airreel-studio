@@ -3,31 +3,24 @@
 const { onRequest } = require('firebase-functions/v2/https');
 const logger = require('firebase-functions/logger');
 
-const DEFAULT_MODEL = (process.env.OPENAI_MODEL || 'gpt-6-luna').trim() || 'gpt-6-luna';
+const {
+  isAllowedProxyUrl,
+  isWithinProxySizeLimit,
+  normalizeYouTubeUrl,
+  decodeXmlEntities,
+  buildHeuristicChannel,
+  parsePerPage,
+  validateAiPrompt,
+  validateChannelInput,
+  pruneMediaCache
+} = require('./lib/helpers');
+
+const DEFAULT_MODEL = (process.env.OPENAI_MODEL || 'gpt-4o-mini').trim() || 'gpt-4o-mini';
 const FALLBACK_MODEL = 'gpt-4o-mini';
 const MEDIA_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const MAX_MEDIA_CACHE_ENTRIES = 500;
 
 const mediaCache = new Map();
-
-const ALLOWED_PROXY_HOSTS = [
-  'pixabay.com',
-  'cdn.pixabay.com',
-  'i.vimeocdn.com',
-  'player.vimeo.com',
-  'vimeo.com'
-];
-
-function isAllowedProxyUrl(rawUrl) {
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
-    const host = parsed.hostname.toLowerCase();
-    return ALLOWED_PROXY_HOSTS.some((allowed) => host === allowed || host.endsWith('.' + allowed));
-  } catch {
-    return false;
-  }
-}
 
 function getOpenAiKey(req) {
   const headerKey = typeof req.headers['x-openai-key'] === 'string' ? req.headers['x-openai-key'].trim() : '';
@@ -119,7 +112,7 @@ function buildAiSystemPrompt() {
 
 /**
  * POST /api/ai
- * Kazakh/Russian AI Producer & Cinema Editor Copilot (gpt-6-luna -> gpt-4o-mini fallback)
+ * Kazakh/Russian AI Producer & Cinema Editor Copilot (gpt-4o-mini)
  */
 exports.apiAi = onRequest(
   {
@@ -149,11 +142,12 @@ exports.apiAi = onRequest(
     }
 
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const prompt = String(body.prompt || '').trim();
-    if (!prompt) {
-      res.status(400).json({ ok: false, error: 'empty_prompt' });
+    const promptCheck = validateAiPrompt(body.prompt);
+    if (!promptCheck.ok) {
+      res.status(400).json({ ok: false, error: promptCheck.error });
       return;
     }
+    const prompt = promptCheck.value;
 
     const context = String(body.context || 'main');
     const requestedModel = String(body.model || DEFAULT_MODEL).trim();
@@ -213,20 +207,6 @@ exports.apiAi = onRequest(
   }
 );
 
-function pruneMediaCache() {
-  if (mediaCache.size <= MAX_MEDIA_CACHE_ENTRIES) return;
-  const now = Date.now();
-  for (const [key, entry] of mediaCache.entries()) {
-    if (now - entry.ts >= MEDIA_CACHE_TTL_MS) {
-      mediaCache.delete(key);
-    }
-  }
-  while (mediaCache.size > MAX_MEDIA_CACHE_ENTRIES) {
-    const oldestKey = mediaCache.keys().next().value;
-    mediaCache.delete(oldestKey);
-  }
-}
-
 /**
  * GET /api/media
  * - ?proxy=<url>: CORS-safe binary media proxy for HD MP4 export
@@ -257,13 +237,22 @@ exports.apiMedia = onRequest(
         return;
       }
       try {
-        const upstream = await fetch(proxyTarget);
+        const upstream = await fetch(proxyTarget, { signal: AbortSignal.timeout(15000) });
         if (!upstream.ok) {
           res.status(upstream.status).json({ ok: false, error: 'proxy_upstream_failed' });
           return;
         }
+        const contentLength = upstream.headers.get('content-length');
+        if (!isWithinProxySizeLimit(contentLength)) {
+          res.status(413).json({ ok: false, error: 'proxy_file_too_large' });
+          return;
+        }
         const contentType = upstream.headers.get('content-type') || 'application/octet-stream';
         const arrayBuf = await upstream.arrayBuffer();
+        if (!isWithinProxySizeLimit(arrayBuf.byteLength)) {
+          res.status(413).json({ ok: false, error: 'proxy_file_too_large' });
+          return;
+        }
         res.set('Content-Type', contentType);
         res.set('Cache-Control', 'public, max-age=86400');
         res.set('Access-Control-Allow-Origin', '*');
@@ -288,7 +277,7 @@ exports.apiMedia = onRequest(
 
     const q = String(req.query.q || 'cinema').trim().slice(0, 100) || 'cinema';
     const type = String(req.query.type || 'photo').toLowerCase() === 'video' ? 'video' : 'photo';
-    const perPage = Math.min(30, Math.max(3, parseInt(String(req.query.per_page || '12'), 10) || 12));
+    const perPage = parsePerPage(req.query.per_page);
 
     const cacheKey = `${type}:${q.toLowerCase()}:${perPage}`;
     const cached = mediaCache.get(cacheKey);
@@ -360,7 +349,7 @@ exports.apiMedia = onRequest(
               .filter((item) => Boolean(item.src));
 
       mediaCache.set(cacheKey, { ts: Date.now(), hits });
-      pruneMediaCache();
+      pruneMediaCache(mediaCache, MAX_MEDIA_CACHE_ENTRIES, MEDIA_CACHE_TTL_MS);
 
       res.set('Cache-Control', 'public, max-age=3600');
       res.status(200).json({ ok: true, cached: false, hits });
@@ -370,24 +359,6 @@ exports.apiMedia = onRequest(
     }
   }
 );
-
-function decodeXmlEntities(str) {
-  return String(str || '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
-}
-
-function normalizeYouTubeUrl(rawInput) {
-  const clean = String(rawInput || '').trim();
-  if (!clean) return null;
-  if (/^https?:\/\//i.test(clean)) return clean;
-  if (/^UC[\w-]{20,}$/.test(clean)) return `https://www.youtube.com/channel/${clean}`;
-  const handle = clean.startsWith('@') ? clean : '@' + clean.replace(/^\/+/, '');
-  return `https://www.youtube.com/${handle}`;
-}
 
 async function fetchYouTubeChannelMeta(rawInput) {
   const pageUrl = normalizeYouTubeUrl(rawInput);
@@ -456,55 +427,6 @@ async function fetchYouTubeChannelMeta(rawInput) {
   return { channelId, channelName, avatar, description, recentTitles };
 }
 
-function buildHeuristicChannel(rawInput, platform, styleHint, ytMeta) {
-  const clean = String(rawInput || '').trim();
-  const handle = clean.startsWith('@') || clean.startsWith('http') ? clean : '@' + clean;
-  const combined = `${clean} ${styleHint || ''} ${ytMeta?.channelName || ''} ${ytMeta?.description || ''} ${(ytMeta?.recentTitles || []).join(' ')}`.toLowerCase();
-
-  let niche = 'Шығармашылық және контент';
-  let audioMood = 'Кино';
-  if (/ғылым|науч|факт|brain|science|физик|космос/.test(combined)) {
-    niche = 'Ғылым және научпоп';
-    audioMood = 'Кино';
-  } else if (/авто|car|эдит|bmw|мерс|дрифт/.test(combined)) {
-    niche = 'Автокөлік және эдит';
-    audioMood = 'Фонк';
-  } else if (/it|код|dev|tech|rog|asus|гейм|game/.test(combined)) {
-    niche = 'IT және бағдарламалау';
-    audioMood = 'Динамика';
-  } else if (/бизнес|маркет|қаржы|money/.test(combined)) {
-    niche = 'Бизнес, қаржы және маркетинг';
-    audioMood = 'Динамика';
-  } else if (/тағам|аспаз|cook|food/.test(combined)) {
-    niche = 'Тағам және аспаздық';
-    audioMood = 'Лоу-фай';
-  }
-
-  const format = platform === 'YouTube' ? '16:9' : '9:16';
-  const channelName = ytMeta?.channelName || handle.replace(/^https?:\/\/(www\.)?youtube\.com\//i, '').replace(/^@/, '');
-
-  return {
-    channelName,
-    handle,
-    channelId: ytMeta?.channelId || '',
-    avatar: ytMeta?.avatar || '',
-    platform: platform || 'YouTube Shorts',
-    niche,
-    style: styleHint || `${niche} бағытындағы динамикалық контент`,
-    format,
-    audioMood,
-    summary: ytMeta?.recentTitles?.length
-      ? `${channelName} арнасының соңғы ${ytMeta.recentTitles.length} видеосы талданды.`
-      : `${channelName} арнасының бағыты анықталды.`,
-    recentTitles: ytMeta?.recentTitles || [],
-    customIdeas: [
-      `${channelName}: көрермендерді бірден баурайтын 30 секундтық тренд шолу`,
-      `${niche} тақырыбындағы ең көп қойылатын 3 сұраққа нақты жауап`,
-      `Кадр сыртындағы құпия: ${niche} бағытындағы үздік лайфхак`
-    ]
-  };
-}
-
 /**
  * POST /api/analyze-channel
  * YouTube channel page + RSS feed analyzer with optional OpenAI Kazakh insights
@@ -527,11 +449,12 @@ exports.apiAnalyzeChannel = onRequest(
     }
 
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const input = String(body.input || '').trim();
-    if (!input) {
-      res.status(400).json({ ok: false, error: 'empty_input' });
+    const inputCheck = validateChannelInput(body.input);
+    if (!inputCheck.ok) {
+      res.status(400).json({ ok: false, error: inputCheck.error });
       return;
     }
+    const input = inputCheck.value;
 
     const platform = String(body.platform || 'YouTube Shorts');
     const styleHint = String(body.styleHint || '').trim();
