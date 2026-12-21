@@ -1,10 +1,22 @@
-﻿"""Offline file exchange for the AirReel editor. No command listener or uploaded projects."""
+"""Offline file exchange for the AirReel editor. No command listener or uploaded projects."""
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 import argparse, json, os, shutil, socket, subprocess, sys, time
 
+TOOLS = Path(os.getenv('LOCALAPPDATA', Path.home())) / 'AirReelTools'
+
+def managed(program):
+    matches = list((TOOLS / program).rglob(program+'.exe')) if (TOOLS / program).exists() else []
+    return str(matches[0]) if matches else None
+
 def executable(name):
+    if name.startswith('ns-'):
+        local = TOOLS / 'nerf' / 'Scripts' / (name+'.exe')
+        if local.is_file(): return str(local)
+    if name in ('colmap','krita'):
+        local = managed(name)
+        if local: return local
     paths = {'blender': 'Blender Foundation/Blender */blender.exe', 'krita':'Krita*/bin/krita.exe'}
     installed = sorted(Path(os.getenv('ProgramFiles','C:/Program Files')).glob(paths[name])) if name in paths else []
     return shutil.which(name) or (str(installed[-1]) if installed else None)
@@ -30,7 +42,26 @@ def mcp(port,method,**params):
             return result
     raise RuntimeError('Invalid MCP response')
 
+def start_comfy():
+    def available():
+        with socket.socket() as sock:
+            sock.settimeout(.25)
+            return sock.connect_ex(('127.0.0.1',8188)) == 0
+    if available(): return
+    python = TOOLS/'comfy/Scripts/python.exe'
+    if not python.is_file(): raise RuntimeError('Start your local ComfyUI server on port 8188')
+    with (TOOLS/'comfy-session.log').open('ab') as log:
+        process = subprocess.Popen([python,'main.py','--cpu','--listen','127.0.0.1','--port','8188',
+            '--disable-auto-launch'],cwd=TOOLS/'ComfyUI',stdout=log,stderr=log,
+            creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for _ in range(300):
+        if available(): return
+        if process.poll() is not None: break
+        time.sleep(1)
+    raise RuntimeError(f'Check {TOOLS / "comfy-session.log"}')
+
 def comfy(path,out,prompt):
+    start_comfy()
     graph=json.loads(path.read_text(encoding='utf-8-sig'))
     def api(route,data=None):
         req=Request('http://127.0.0.1:8188/'+route,data=json.dumps(data).encode() if data else None,
@@ -54,13 +85,17 @@ def comfy(path,out,prompt):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('action',choices=['doctor','blender','blender-mcp','unreal-mcp','krita','colmap','nerf','splat','comfy','music','ffmpeg'])
+    p.add_argument('action',choices=['doctor','start-comfy','blender','blender-mcp','unreal-mcp','krita','colmap','nerf','nerf-cpu','splat','comfy','music','ffmpeg'])
     p.add_argument('source',nargs='?',type=Path)
     p.add_argument('--project',type=Path)
     p.add_argument('--prompt')
     p.add_argument('--out',type=Path,default=Path('airreel-output'))
     args=p.parse_args()
     action=args.action
+    if action=='start-comfy':
+        start_comfy()
+        print('http://127.0.0.1:8188')
+        return
     if action=='doctor':
         for name in ('ffmpeg','blender','krita','colmap','ns-process-data','ns-train','ns-export'):
             print(name,executable(name) or 'missing')
@@ -69,13 +104,21 @@ def main():
                 sock.settimeout(.4)
                 print(name,'online' if not sock.connect_ex(('127.0.0.1',port)) else 'offline')
         from importlib.util import find_spec
-        print('AudioCraft','installed' if find_spec('audiocraft') else 'missing')
+        print('AudioCraft','installed' if find_spec('audiocraft') or (TOOLS/'audio/Lib/site-packages/audiocraft').exists() else 'missing')
         return
+    if action=='music':
+        audio_python = TOOLS/'audio'/'Scripts'/'python.exe'
+        if audio_python.is_file() and Path(sys.executable).resolve()!=audio_python.resolve():
+            return subprocess.run([audio_python,Path(__file__).resolve(),*sys.argv[1:]],check=True)
+    colmap = executable('colmap')
+    if colmap:
+        binary = Path(colmap).parent
+        os.environ['PATH'] = os.pathsep.join([str(binary),str(binary.parent/'lib'),os.environ['PATH']])
     project=json.loads(args.project.read_text(encoding='utf-8-sig')) if args.project else {}
     scenes=project.get('scenes',[])
     prompt=args.prompt or ' '.join([project.get('title',''),project.get('audioMood','')]).strip()
     src=args.source.resolve() if args.source else None
-    if action in ['blender','krita','colmap','nerf','splat','comfy','ffmpeg'] and (not src or not src.exists()):
+    if action in ['blender','krita','colmap','nerf','nerf-cpu','splat','comfy','ffmpeg'] and (not src or not src.exists()):
         p.error('Provide an existing input path')
     out=args.out.resolve()
     out.mkdir(exist_ok=True,parents=True)
@@ -92,9 +135,14 @@ def main():
                       location=[-400,i*250,160],rotation=[-8,0,0]))
         print(mcp(55557,'spawn_actor',name='AirReel_Key',type='PointLight',location=[0,0,350],rotation=[0,0,0]))
     elif action=='krita':
-        run('krita',src,'--export','--export-filename',out/'art.png')
+        run('krita','--nosplash','--export','--export-filename='+str(out/'art.png'),src)
+        if not (out/'art.png').is_file(): raise RuntimeError('Krita export did not produce a PNG')
     elif action=='colmap':
-        run('ns-process-data','images','--data',src,'--output-dir',out/'poses','--sfm-tool','colmap')
+        run('ns-process-data','images','--data',src,'--output-dir',out/'poses','--sfm-tool','colmap','--no-gpu','--matching-method','exhaustive')
+    elif action=='nerf-cpu':
+        run('ns-train','nerfacto','--data',src,'--output-dir',out/'training',
+            '--machine.device-type','cpu','--pipeline.model.implementation','torch',
+            '--pipeline.datamanager.train-num-rays-per-batch','512','--viewer.quit-on-train-completion','True')
     elif action=='nerf':
         run('ns-train','splatfacto','--data',src,'--output-dir',out/'training','--viewer.quit-on-train-completion','True')
     elif action=='splat':
@@ -102,6 +150,7 @@ def main():
     elif action=='comfy': comfy(src,out,prompt)
     elif action=='music':
         if not prompt: p.error('Provide --prompt or --project')
+        os.environ.setdefault('HF_HUB_DOWNLOAD_TIMEOUT','120')
         from audiocraft.models import MusicGen
         from audiocraft.data.audio import audio_write
         model=MusicGen.get_pretrained('facebook/musicgen-small')

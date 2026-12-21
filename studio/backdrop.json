@@ -1,0 +1,4 @@
+{
+  "1": {"class_type": "EmptyImage", "inputs": {"width": 1280, "height": 720, "batch_size": 1, "color": 1516344}},
+  "2": {"class_type": "SaveImage", "inputs": {"images": ["1",0], "filename_prefix": "AirReel/Backdrop"}}
+}
