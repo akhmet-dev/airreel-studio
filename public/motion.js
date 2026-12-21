@@ -190,13 +190,23 @@ else (() => {
     return input;
   });
 
+  // Keep mobile previews proportional to the displayed stage. Export uses its own full-size canvas.
+  let previewShort = 720;
+  const frame = document.getElementById('nle-stage-frame');
+  if (window.ResizeObserver) new ResizeObserver(([entry])=>{
+    const {width,height}=entry.contentRect;
+    if (!width || !height) return;
+    const size=Math.max(144,Math.min(720,Math.ceil(Math.min(width,height)*devicePixelRatio/9)*9));
+    if (size!==previewShort) { previewShort=size; if (!stage.hidden) sync(); }
+  }).observe(frame);
   function sync() {
     const sc = scene(), layers = sc?.motionLayers || [];
+    if (stage.hidden && !layers.length && !sc?.orbitFx && lastScene===sc && +el('fps').value===(project.exportFps||30)) return;
     el('fps').value = project.exportFps || 30;
     stage.hidden = !layers.length && !sc?.orbitFx;
     el('edit').hidden = !layers.length;
     el('fx').classList.toggle('active',!!sc?.orbitFx);
-    if (lastScene !== sc || !layers.length) {
+    if (lastScene !== sc || (!layers.length && signature)) {
       lastScene = sc; signature = null;
       el('status').textContent = 'Файлдар осы браузерде сақталады.';
     }
@@ -208,7 +218,7 @@ else (() => {
     if (!layer()) selected = layers[0].kind;
     const l = layer(), t = time();
     el('curve').value=l.curve||'smooth';
-    const next = JSON.stringify([selected,layers.map(a=>a.id),l.keys,sc.dur]);
+    const next = selected + ':' + layers.map(a=>a.id).join('/') + ':' + sc.dur;
     if (signature !== next) {
       signature = next;
       el('layers').replaceChildren();
@@ -240,8 +250,9 @@ else (() => {
       fields[i].value = v; fields[i].nextSibling.value = Math.round(v);
     });
     }
-    const w = project.format === '9:16' ? 720 : 1280, h = w === 720 ? 1280 : 720;
-    if (stage.width !== w) { stage.width = w; stage.height = h; }
+    const portrait = project.format === '9:16';
+    const w = portrait ? previewShort : previewShort*16/9, h = portrait ? previewShort*16/9 : previewShort;
+    if (stage.width !== w || stage.height !== h) { stage.width = w; stage.height = h; }
     const ctx = stage.getContext('2d');
     ctx.clearRect(0,0,w,h);
     paint(ctx,sc,time(),w,h);
