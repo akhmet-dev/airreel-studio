@@ -7,6 +7,25 @@
     "check": "node --check functions/index.js && node --check functions/lib/helpers.js && node --check public/sw.js",
     "test:backend": "node --test functions/test/*.test.js",
     "test:frontend": "node --test tests/*.test.js",
-    "test": "node --test functions/test/*.test.js tests/*.test.js"
+    "test": "node --test functions/test/*.test.js tests/*.test.js",
+    "studio": "python studio/native.py",
+    "rooms": "node studio/rooms.mjs",
+    "build:studio": "node studio/build.cjs",
+    "test:rooms": "node studio/rooms.mjs --test"
+  },
+  "dependencies": {
+    "@colyseus/core": "0.18.30",
+    "@colyseus/sdk": "0.18.10",
+    "@colyseus/ws-transport": "0.18.5",
+    "@react-three/fiber": "9.8.2",
+    "@remotion/player": "4.0.550",
+    "@theatre/core": "0.7.2",
+    "esbuild": "0.28.2",
+    "lygia": "1.4.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recast-detour": "1.6.4",
+    "remotion": "4.0.550",
+    "three": "0.187.0"
   }
 }

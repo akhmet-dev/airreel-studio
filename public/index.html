@@ -3576,6 +3576,7 @@
             <div id="safe-frame-box" class="safe-frame-box"></div>
             <div id="snap-guide-x" class="snap-guide-x"></div>
             <div id="snap-guide-y" class="snap-guide-y"></div>
+            <canvas id="motion-stage" hidden style="position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none"></canvas>
             <div id="canvas-text-layer" class="canvas-text-layer pos-center style-white hidden"></div>
             <div id="canvas-subtitle-wrap" class="canvas-subtitle-wrap hidden">
               <div id="canvas-subtitle" class="canvas-subtitle"></div>
@@ -3772,6 +3773,27 @@
           </div>
 
           <div id="panel-mode-anim" class="text-layer-panel hidden">
+            <div id="motion-panel" style="display:grid;gap:9px">
+              <span class="text-ctrl-label">MOTION · 3D + LOTTIE</span>
+              <div class="anim-pill-row">
+                <button type="button" class="text-opt-btn" id="motion-wolf">Қасқыр</button>
+                <button type="button" class="text-opt-btn" id="motion-import">＋ GLB / JSON / PLY</button>
+                <input type="file" id="motion-file" accept=".glb,.json,.ply,.splat" hidden>
+              </div>
+              <small id="motion-status" aria-live="polite" style="opacity:.74;overflow-wrap:anywhere">Файлдар осы браузерде сақталады.</small>
+              <div id="motion-edit" hidden>
+                <div id="motion-layers" class="anim-pill-row"></div>
+                <div id="motion-fields"></div>
+                <div id="motion-keys" style="position:relative;height:22px;margin:6px 10px;background:linear-gradient(transparent 47%,#ffffff40 47% 54%,transparent 54%)"></div>
+                <input id="motion-time" aria-label="Сахна уақыты" type="range" min="0" max="1000" style="width:100%;accent-color:#d8f762">
+                <div class="anim-pill-row">
+                  <button type="button" id="motion-add" class="text-opt-btn">◆ Кадр</button>
+                  <button type="button" id="motion-delete" class="text-opt-btn">Кадрды өшіру</button>
+                  <button type="button" id="motion-remove" class="text-opt-btn">Қабатты өшіру</button>
+                </div>
+              </div>
+              <label style="font-size:12px">Экспорт <select id="motion-fps" class="text-opt-btn"><option value="30">30 FPS</option><option value="60">60 FPS</option></select></label>
+            </div>
             <div>
               <span class="text-ctrl-label">КӘСІБИ ПРЕСЕТТЕР (1 БАСУ)</span>
               <div class="text-pill-row">
@@ -4324,6 +4346,7 @@
       return {
         id: String(proj.id || '').slice(0, 128),
         title: String(proj.title || 'Жаңа жоба').slice(0, 200),
+        exportFps: proj.exportFps === 60 ? 60 : 30,
         format: String(proj.format || '9:16').slice(0, 20),
         audioMood: String(proj.audioMood || 'Кино').slice(0, 60),
         lutIdx: clampNum(lutIdx, 0, 0, 100),
@@ -4351,6 +4374,8 @@
             overlayOpacity: sc.overlayOpacity ?? 100,
             overlayX: sc.overlayX ?? 50,
             overlayY: sc.overlayY ?? 44,
+            orbitFx: sc.orbitFx === true,
+            motionLayers: sc.motionLayers ? cleanMotionLayers(sc.motionLayers) : [],
             transition: sc.transition || 'fade',
             motion: sc.motion || 'ken-in',
             textAnim: sc.textAnim || 'fade-up',
@@ -4420,6 +4445,7 @@
     function loadSavedProjectIntoStudio(snap) {
       if (!snap || !Array.isArray(snap.scenes) || !snap.scenes.length) return;
       project = JSON.parse(JSON.stringify(snap));
+      for (const sc of project.scenes) sc.motionLayers = cleanMotionLayers(sc.motionLayers);
       ensureProjectId(project);
       lutIdx = snap.lutIdx !== undefined ? Number(snap.lutIdx) : 0;
       bgBrightness = snap.bgBrightness !== undefined ? Number(snap.bgBrightness) : 100;
@@ -6168,6 +6194,7 @@
     }
 
     function updateScrubber() {
+      window.airMotion?.sync();
       const tot = Math.max(0.01, totalDur());
       const pct = Math.min(100, Math.max(0, (playback.elapsed / tot) * 100));
       const handle = document.getElementById('scrubber-handle');
@@ -7119,7 +7146,16 @@
       const is916 = project.format === '9:16';
       const W = is916 ? 720 : 1280;
       const H = is916 ? 1280 : 720;
-      const FPS = 30;
+      const FPS = project.exportFps === 60 ? 60 : 30;
+      if (project.scenes.some(sc => sc.orbitFx || sc.motionLayers?.length)) {
+        try {
+          await window.airMotion.prepare(project.scenes);
+        } catch (err) {
+          overlay.classList.add('hidden');
+          showToast('Motion: ' + err.message);
+          return;
+        }
+      }
       const canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
@@ -7158,6 +7194,8 @@
         return { kind: 'image', el: imgEl };
       }));
 
+      const encoder = await window.airMotion?.createEncoder(W,H,FPS).catch(() => null);
+      try {
       // Setup real WebAudio destination track (custom audio file or mood synth)
       let audioCtx = null;
       let audioTracks = [];
@@ -7165,9 +7203,9 @@
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) {
-          audioCtx = new AC();
-          if (audioCtx.state === 'suspended') await audioCtx.resume();
-          const audioDest = audioCtx.createMediaStreamDestination();
+          audioCtx = encoder ? new OfflineAudioContext(2, Math.ceil(totalSec * 48000), 48000) : new AC();
+          if (!encoder && audioCtx.state === 'suspended') await audioCtx.resume();
+          const audioDest = encoder ? audioCtx.destination : audioCtx.createMediaStreamDestination();
           const masterGain = audioCtx.createGain();
           const targetVol = Math.max(0, Math.min(1, audioVolume / 100)) * 0.72;
           const nowT = audioCtx.currentTime;
@@ -7212,14 +7250,14 @@
               osc.stop(t0 + s * stepSec + Math.min(0.48, stepSec * 0.95));
             }
           }
-          audioTracks = audioDest.stream.getAudioTracks();
+          if (!encoder) audioTracks = audioDest.stream.getAudioTracks();
         }
       } catch (e) {}
 
       const mp4Candidates = [
-        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4;codecs=avc1.42E020,mp4a.40.2',
         'video/mp4;codecs=avc1,mp4a',
-        'video/mp4;codecs=avc1.42E01E',
+        'video/mp4;codecs=avc1.42E020',
         'video/mp4'
       ];
       const webmCandidates = [
@@ -7231,7 +7269,9 @@
       ];
       const pickedMp4 = mp4Candidates.find((m) => MediaRecorder.isTypeSupported(m));
       const mime = pickedMp4 || webmCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
-      const hasNativeMp4 = Boolean(pickedMp4);
+      const hasNativeMp4 = Boolean(encoder || pickedMp4);
+      let rec, donePromise;
+      if (!encoder) {
 
       const canvasStream = canvas.captureStream(FPS);
       const combinedStream = new MediaStream([
@@ -7241,14 +7281,15 @@
       const recOpts = mime
         ? { mimeType: mime, videoBitsPerSecond: 4800000, audioBitsPerSecond: 128000 }
         : { videoBitsPerSecond: 4800000 };
-      const rec = new MediaRecorder(combinedStream, recOpts);
+      rec = new MediaRecorder(combinedStream, recOpts);
       const chunks = [];
       rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
 
-      const donePromise = new Promise((resolve) => {
+      donePromise = new Promise((resolve) => {
         rec.onstop = () => resolve(new Blob(chunks, { type: hasNativeMp4 ? 'video/mp4' : (mime || 'video/webm') }));
       });
       rec.start(250);
+      }
 
       const lutFilters = [
         '',
@@ -7351,6 +7392,8 @@
           grad.addColorStop(1, 'rgba(0,0,0,0.82)');
           ctx.fillStyle = grad;
           ctx.fillRect(0, H * 0.62, W, H * 0.38);
+
+          window.airMotion?.paint(ctx, sc, p, W, H);
 
           // Burned-in T Text Overlay with Text FX Animations
           if (sc.overlayText && sc.overlayText.trim()) {
@@ -7531,6 +7574,7 @@
             ctx.restore();
           }
 
+          if (encoder) await encoder.frame(canvas);
           elapsedMs += frameDurationMs;
           const capPct = hasNativeMp4 ? 97 : 76;
           const pct = Math.min(capPct, Math.max(5, Math.round((elapsedMs / totalMs) * capPct)));
@@ -7556,11 +7600,11 @@
         if (renderCancelRequested) break;
       }
 
-      rec.stop();
-      let outBlob = await donePromise;
+      rec?.stop();
+      let outBlob = encoder ? (renderCancelRequested ? null : await encoder.finish(audioCtx)) : await donePromise;
       let outExt = 'mp4';
 
-      if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
+      if (!encoder && audioCtx) await audioCtx.close().catch(() => {});
       if (renderCancelRequested) {
         cleanupUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) {} });
         overlay.classList.add('hidden');
@@ -7591,6 +7635,13 @@
         overlay.classList.add('hidden');
         showToast(outExt === 'mp4' ? 'HD видео (.mp4) жүктелді!' : 'Видео (.webm) жүктелді!');
       }, 300);
+      } catch (err) {
+        overlay.classList.add('hidden');
+        showToast('MP4: ' + err.message);
+        console.error(err);
+      } finally {
+        encoder?.close();
+      }
     }
 
     document.getElementById('pill-render-video').addEventListener('click', renderRealVideo);
@@ -10022,6 +10073,8 @@
     renderMainStoryboardCard(null);
   </script>
 
+  <script src='/route.js'></script>
+  <script src="/motion.js"></script>
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
@@ -10101,6 +10154,11 @@
       async saveProject(proj) {
         if (!fbDb || !currentUser || !proj?.id) return;
         const cleanProj = JSON.parse(JSON.stringify(proj));
+        // Firestore disallows arrays directly inside arrays.
+        for (const sc of cleanProj.scenes || []) {
+          sc.motionLayers = cleanMotionLayers(sc.motionLayers);
+          for (const l of sc.motionLayers) l.keys = l.keys.map(pose => ({pose}));
+        }
         try {
           await setDoc(doc(fbDb, 'users', currentUser.uid, 'projects', cleanProj.id), {
             ...cleanProj,
@@ -10161,7 +10219,11 @@
           const projQ = query(collection(fbDb, 'users', user.uid, 'projects'), orderBy('updatedAtMs', 'desc'));
           unsubProjects = onSnapshot(projQ, (snap) => {
             const list = [];
-            snap.forEach((d) => list.push(d.data()));
+            snap.forEach((d) => {
+              const data = d.data();
+              for (const sc of data.scenes || []) sc.motionLayers = cleanMotionLayers(sc.motionLayers);
+              list.push(data);
+            });
             window.AirReelBridge?.onCloudProjects(list);
           }, () => {});
         });

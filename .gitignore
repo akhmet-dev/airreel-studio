@@ -25,3 +25,6 @@ pubsub-debug.log
 Thumbs.db
 .vscode/
 .idea/
+
+airreel-output/
+studio/__pycache__/
