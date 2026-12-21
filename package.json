@@ -17,15 +17,19 @@
     "@colyseus/core": "0.18.30",
     "@colyseus/sdk": "0.18.10",
     "@colyseus/ws-transport": "0.18.5",
+    "@createjs/tweenjs": "2.0.0-beta.4",
+    "@motion-canvas/core": "3.17.2",
     "@react-three/fiber": "9.8.2",
     "@remotion/player": "4.0.550",
     "@theatre/core": "0.7.2",
+    "animejs": "5.1.0",
     "esbuild": "0.28.2",
     "lygia": "1.4.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "recast-detour": "1.6.4",
     "remotion": "4.0.550",
+    "shifty": "3.0.6",
     "three": "0.187.0"
   }
 }

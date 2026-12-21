@@ -3784,6 +3784,15 @@
               <div id="motion-edit" hidden>
                 <div id="motion-layers" class="anim-pill-row"></div>
                 <div id="motion-fields"></div>
+                <label style="display:grid;gap:5px;font-size:12px">Қозғалыс қисығы
+                  <select id="motion-curve" class="text-opt-btn" style="width:100%;background:#20242d;color:white">
+                    <option value="smooth">Бірқалыпты</option>
+                    <option value="bounce">Секіру · TweenJS</option>
+                    <option value="back">Серпіліс · Anime.js</option>
+                    <option value="circular">Доға · Motion Canvas</option>
+                    <option value="accelerate">Үдеу · Shifty</option>
+                  </select>
+                </label>
                 <div id="motion-keys" style="position:relative;height:22px;margin:6px 10px;background:linear-gradient(transparent 47%,#ffffff40 47% 54%,transparent 54%)"></div>
                 <input id="motion-time" aria-label="Сахна уақыты" type="range" min="0" max="1000" style="width:100%;accent-color:#d8f762">
                 <div class="anim-pill-row">
@@ -10073,6 +10082,7 @@
     renderMainStoryboardCard(null);
   </script>
 
+  <script src='/curves.js'></script>
   <script src='/route.js'></script>
   <script src="/motion.js"></script>
   <script type="module">

@@ -1,12 +1,13 @@
 'use strict';
 
 // Scene-relative time keeps keys attached when a clip is trimmed or reordered.
-function motionPose(keys, time) {
+function motionPose(keys, time, curve='smooth') {
   const left = keys.findLast(k => k[0] <= time) || keys[0];
   const right = keys.find(k => k[0] >= time) || keys.at(-1);
   const u = (time - left[0]) / (right[0] - left[0] || 1);
-  const ease = u * u * (3 - 2 * u);
-  return left.slice(1).map((v, i) => v + (right[i + 1] - v) * ease);
+  const curves = globalThis.AirCurves?.curves;
+  const ease = curves && Object.hasOwn(curves,curve) ? curves[curve](u) : u*u*(3-2*u);
+  return left.slice(1).map((v,i) => Math.max([0,0,-360,5][i], Math.min([100,100,360,200][i], v+(right[i+1]-v)*ease)));
 }
 
 function cleanMotionLayers(layers) {
@@ -24,7 +25,7 @@ function cleanMotionLayers(layers) {
       if (t<0 || t>1 || x<0 || x>100 || y<0 || y>100 || Math.abs(r)>360 || s<5 || s>200) continue;
       unique.set(t,key.slice());
     }
-    if (unique.size) result.push({kind:l.kind,id:l.id,name:String(l.name || l.kind).slice(0,160),
+    if (unique.size) result.push({kind:l.kind,id:l.id,...(['bounce','back','circular','accelerate'].includes(l.curve)?{curve:l.curve}:{}),name:String(l.name || l.kind).slice(0,160),
       keys:[...unique.values()].sort((a,b)=>a[0]-b[0])});
   }
   return result;
@@ -146,7 +147,7 @@ else (() => {
     for (const l of sc.motionLayers || []) {
       const resource = assets.get(l.id);
       if (!resource) continue;
-      const [x,y,angle,scale] = motionPose(l.keys,t);
+      const [x,y,angle,scale] = motionPose(l.keys,t,l.curve);
       const image = resource.frame(t,angle);
       const ratio = Math.min(w,h) * scale / 100 / Math.max(image.width,image.height);
       ctx.save();
@@ -206,6 +207,7 @@ else (() => {
     if(layers.length){
     if (!layer()) selected = layers[0].kind;
     const l = layer(), t = time();
+    el('curve').value=l.curve||'smooth';
     const next = JSON.stringify([selected,layers.map(a=>a.id),l.keys,sc.dur]);
     if (signature !== next) {
       signature = next;
@@ -234,7 +236,7 @@ else (() => {
     }
     el('time').value = t*1000;
     el('delete').disabled = l.keys.length < 2 || !l.keys.some(k=>Math.abs(k[0]-t)<.00051);
-    motionPose(l.keys,t).forEach((v,i) => {
+    motionPose(l.keys,t,l.curve).forEach((v,i) => {
       fields[i].value = v; fields[i].nextSibling.value = Math.round(v);
     });
     }
@@ -268,6 +270,13 @@ else (() => {
     } catch (e) { el('status').textContent = e.message; }
     finally { el('wolf').disabled = el('import').disabled = false; }
   }
+  el('curve').onchange = e => {
+    const curve=e.target.value;
+    stopEditorPlayback();
+    pushHistorySnapshot();
+    layer().curve=curve;
+    changed();
+  };
   el('wolf').onclick = () => add();
   el('import').onclick = () => el('file').click();
   el('file').onchange = e => {
@@ -276,7 +285,7 @@ else (() => {
     e.target.value = '';
   };
   el('time').oninput = e => seek(+e.target.value/1000);
-  el('add').onclick = () => { stopEditorPlayback(); pushHistorySnapshot(); setKey(motionPose(layer().keys,time())); };
+  el('add').onclick = () => { stopEditorPlayback(); pushHistorySnapshot(); setKey(motionPose(layer().keys,time(),layer().curve)); };
   el('delete').onclick = () => {
     stopEditorPlayback();
     const l = layer();

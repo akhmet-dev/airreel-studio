@@ -1,4 +1,4 @@
-﻿const test = require('node:test');
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const { motionPose, cleanMotionLayers } = require('../public/motion.js');
 
@@ -15,4 +15,18 @@ test('motion accepts Firestore pose maps and rejects corrupt layers and keys', (
   const layer = {id:'wolf',kind:'glb',name:'Wolf',keys:[{pose:end},null,start,start,[0,NaN,0,0,50]]};
   assert.deepEqual(cleanMotionLayers([null,layer,layer]),[{...layer,keys:[start,end]}]);
   assert.deepEqual(cleanMotionLayers([{...layer,keys:[]},{...layer,id:'bad'}]),[]);
+});
+test('all shipped motion curves preserve endpoints and return finite, distinct values', () => {
+  const vm = require('node:vm');
+  const source = require('node:fs').readFileSync(require.resolve('../public/curves.js'),'utf8');
+  const context = {window:{},self:{},performance, setTimeout,clearTimeout};
+  vm.runInNewContext(source,context);
+  const curves = Object.values(context.AirCurves.curves);
+  assert.equal(curves.length,5);
+  for (const curve of curves) {
+    assert.ok(Math.abs(curve(0))<1e-6);
+    assert.ok(Math.abs(curve(1)-1)<1e-6);
+    for(let i=0;i<=100;i++)assert.ok(Number.isFinite(curve(i/100)));
+  }
+  assert.equal(new Set(curves.map(fn=>fn(.37))).size,5);
 });
