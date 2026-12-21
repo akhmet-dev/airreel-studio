@@ -155,7 +155,7 @@ def main():
         from audiocraft.data.audio import audio_write
         model=MusicGen.get_pretrained('facebook/musicgen-small')
         model.set_generation_params(duration=min(30,max(1,sum(float(sc.get('dur',4)) for sc in scenes) or 10)))
-        audio_write(str(out/'music'),model.generate([prompt])[0].cpu(),model.sample_rate,strategy='loudness')
+        audio_write(str(out/'music'),model.generate([prompt])[0].cpu(),model.sample_rate,strategy='peak', peak_clip_headroom_db=1.5)
     elif action=='ffmpeg':
         run('ffmpeg','-n','-i',src,'-vf','fps=60','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart',out/'delivery.mp4')
     print(out)
